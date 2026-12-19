@@ -1,4 +1,4 @@
-# Sonar Integrity by Bayram Gök
+# Sonar Integrity 
 
 **How much would a sonar image have to change to move a detected return by more than 25 cm or erase it?**
 
