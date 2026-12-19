@@ -38,6 +38,8 @@ These exploratory comparisons assume row zero is nearest and threshold 40 on 8-b
 
 [Paired experiments, failure cases and reproduction](docs/search.md) isolate the contribution of detector margins from the effect of rotation initialization. Two turns dominate the apparent gain.
 
+[All starting offsets and two external angular checks](docs/transfer.md) show how processing intermediate scans changes sensitivity to the start frame.
+
 ## Quick start
 
 Use Python 3.11 or 3.12 in a fresh virtual environment. From the repository root:
