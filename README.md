@@ -30,6 +30,10 @@ These exploratory comparisons assume row zero is nearest and threshold 40 on 8-b
 
 [Reproduce the motion-capture comparison and read the literature review](docs/navigation.md) · [Download the results](docs/navigation.csv)
 
+### Motion-aware extension
+
+[Gyro-conditioned scan matching](docs/fusion.md) compares six estimators at three sampling strides and both bearing conventions. Gyro conditioning helped on these tracks. The extra benefit of beam reliability weighting was inconsistent.
+
 ## Quick start
 
 Use Python 3.11 or 3.12 in a fresh virtual environment. From the repository root:
