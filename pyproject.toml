@@ -1,23 +1,26 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "sonar-integrity"
-version = "0.1.0"
+version = "0.2.0"
 description = "Exact first-return sensitivity and replay diagnostics for imaging sonar"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "rosbags>=0.11,<0.12"]
 readme = "README.md"
-license = {file = "LICENSE"}
+license = "MIT"
 
 [project.optional-dependencies]
+audit = ["pyarrow>=15", "Pillow>=10"]
 dev = ["pytest", "ruff", "matplotlib>=3.8", "scipy>=1.11"]
 
+[tool.setuptools.package-data]
+sonar_integrity = ["audit.html"]
+
 [project.scripts]
+sonar-audit = "sonar_integrity.audit:main"
 sonar-integrity = "sonar_integrity.__main__:main"
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "tools"]
-
-

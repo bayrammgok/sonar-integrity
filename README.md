@@ -8,6 +8,21 @@ This offline Python tool answers that question for each beam of a fixed first-re
 
 ![Next-ping change rate versus fraction retained on three trajectories. At 75% retention the exact margin has the lowest event rate on all three.](docs/risk.png)
 
+## Audit a recording
+
+Run the synthetic example in a fresh Python environment from this checkout:
+
+```sh
+python -m pip install "."
+sonar-audit demo --out demo-report
+```
+
+Open **demo-report/index.html**. Inspect individual pings, compare two detector thresholds and locate clock gaps or near-field concentration. The standalone report comes with CSV and JSON for analysis. The original `sonar-integrity` command remains available.
+
+[Recording audit guide](docs/audit.md) · Oculus ROS1 · SOVIS Parquet · DFKI ARIS exports
+
+![Synthetic audit showing detection coverage, near-field concentration and an interactive ping trace](docs/audit-demo.png)
+
 ### What happened on real recordings?
 
 We replayed all 1,493 pings from three [public UUV recordings](https://github.com/hwgao1101/Sonar_Based_UUV_DataSet). Each column below measures how often the next ping's detection on the same beam moved by more than 0.25 m or disappeared. Lower means greater temporal consistency. The last three columns keep the same 75% budget per recording, with ties averaged.
