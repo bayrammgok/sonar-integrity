@@ -1,0 +1,11 @@
+*.bag
+*.part
+*.npz
+*.egg-info/
+__pycache__/
+.*cache/
+.venv/
+build/
+dist/
+data/
+out/
