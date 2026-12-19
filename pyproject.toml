@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "hadaric-sonar-integrity"
+name = "sonar-integrity"
 version = "0.1.0"
 description = "Exact first-return sensitivity and replay diagnostics for imaging sonar"
 requires-python = ">=3.11"
@@ -12,11 +12,12 @@ readme = "README.md"
 license = {file = "LICENSE"}
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff", "matplotlib>=3.8"]
+dev = ["pytest", "ruff", "matplotlib>=3.8", "scipy>=1.11"]
 
 [project.scripts]
 sonar-integrity = "sonar_integrity.__main__:main"
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["src", "tools"]
+
 

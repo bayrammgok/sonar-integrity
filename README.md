@@ -1,4 +1,4 @@
-# Hadaric Sonar Integrity
+# Sonar Integrity by Bayram Gök
 
 **How much would a sonar image have to change to move a detected return by more than 25 cm or erase it?**
 
@@ -21,6 +21,14 @@ We replayed all 1,493 pings from three [public UUV recordings](https://github.co
 These exploratory comparisons assume row zero is nearest and threshold 40 on 8-bit intensity. Confirm row order with your driver. Reversing it changes the line result from 6.61% to 0.14%. The [full table](docs/results.csv) includes both orders at 40 and near-first at 20 and 60. Rates there are fractions.
 
 **A stable echo can be wrong.** Motion and scene edges can cause real changes. No point correspondence, acoustic calibration, navigation accuracy or safety guarantee is established. Avoid discarding rare returns solely because they score low.
+
+## Does it improve navigation?
+
+**No consistent improvement.** At a stride of five, filtering reduced horizontal position RMSE on the circle segment and increased it on both other tracks. On the circle, even a stationary predictor beat both ICP estimates. Check the tracking stream and sensor axes before interpreting a gain.
+
+![Position RMSE for all detections, random selection and exact margin on three tracked tank runs](docs/navigation.png)
+
+[Reproduce the motion-capture comparison and read the literature review](docs/navigation.md) · [Download the results](docs/navigation.csv)
 
 ## Quick start
 
