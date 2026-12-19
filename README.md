@@ -34,6 +34,10 @@ These exploratory comparisons assume row zero is nearest and threshold 40 on 8-b
 
 [Gyro-conditioned scan matching](docs/fusion.md) compares six estimators at three sampling strides and both bearing conventions. Gyro conditioning helped on these tracks. The extra benefit of beam reliability weighting was inconsistent.
 
+### Sonar-only rotation search
+
+[Paired experiments, failure cases and reproduction](docs/search.md) isolate the contribution of detector margins from the effect of rotation initialization. Two turns dominate the apparent gain.
+
 ## Quick start
 
 Use Python 3.11 or 3.12 in a fresh virtual environment. From the repository root:

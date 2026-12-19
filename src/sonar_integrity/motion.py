@@ -28,7 +28,15 @@ def integrate(times, rates, start, end, max_gap=0.35):
 
 def project(target, source, quality_a, quality_b, yaw, prior, mode="joint"):
     """Return translation, smallest normal information eigenvalue and match count."""
-    if mode not in ("joint", "uniform", "point", "cold", "isotropic"):
+    if mode not in (
+        "joint",
+        "uniform",
+        "point",
+        "cold",
+        "isotropic",
+        "scale",
+        "normalized",
+    ):
         raise ValueError("Unknown mode")
     if min(len(target), len(source)) < 12:
         return prior.copy(), 0.0, 0
@@ -52,7 +60,7 @@ def project(target, source, quality_a, quality_b, yaw, prior, mode="joint"):
         err = np.sum(n * (b - v), axis=1)
         weights = linearity[ii] ** 2 / (1 + (err / 0.025) ** 2)
         if mode not in ("uniform", "point"):
-            weights *= np.sqrt(quality_a[ii] * quality_b[mask])
+            weights = reweight(weights, np.sqrt(quality_a[ii] * quality_b[mask]), mode)
         h = (n.T * weights) @ n / len(source)
         g = (n.T * weights) @ np.sum(n * b, axis=1) / len(source)
         low = np.linalg.eigvalsh(h)[0]
@@ -69,3 +77,15 @@ def project(target, source, quality_a, quality_b, yaw, prior, mode="joint"):
             break
         v = new
     return v, low, len(b)
+
+
+def reweight(weights, quality, mode):
+    """Separate the effect of total information from its redistribution."""
+    weighted = weights * quality
+    if mode == "scale":
+        return weights * (weighted.sum() / weights.sum()) if weights.sum() else weights
+    if mode == "normalized":
+        return (
+            weighted * (weights.sum() / weighted.sum()) if weighted.sum() else weights
+        )
+    return weighted

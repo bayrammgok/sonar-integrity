@@ -118,6 +118,8 @@ def main(data, study, out):
                             "uniform",
                             "cold",
                             "joint",
+                            "normalized",
+                            "scale",
                         ):
                             e = estimate(scans, q, ts, ids, angles, mode)
                             w.writerow(
