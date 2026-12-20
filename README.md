@@ -7,7 +7,7 @@
 
 **Inspect a sonar recording before you trust the map.** Find gaps in ping timing, see which first returns are sensitive to noise, or turn multibeam bottom detections into a 3D surface. Studio runs on your computer and keeps survey files local.
 
-**[Explore the live NOAA survey ↗](https://bayrammgok.github.io/sonar-integrity/)** · [Launch Studio](#launch-studio) · [Supported inputs](#bring-a-recording) · [Python example](#measure-first-return-sensitivity) · [Validation](docs/validation.md) · [Releases](https://github.com/bayrammgok/sonar-integrity/releases)
+**[Open your multibeam file in the browser ↗](https://bayrammgok.github.io/sonar-integrity/)** · [Launch Studio](#launch-studio) · [Supported inputs](#bring-a-recording) · [Python example](#measure-first-return-sensitivity) · [Validation](docs/validation.md) · [Releases](https://github.com/bayrammgok/sonar-integrity/releases)
 
 ![Studio showing a synthetic seabed ridge with a depth scale, survey controls and grid statistics](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/v1.0.0/docs/studio.png)
 
@@ -62,7 +62,7 @@ Studio accepts files up to 1 GiB. Processing can require substantially more RAM.
 
 *NOAA [Kluster FA2806 sample](https://github.com/noaa-ocs-hydrography/kluster/blob/master/tests/resources/0009_20170523_181119_FA2806.all) · 78,133 detections · 185 × 211 grid · 2 m cell mean · 3× display exaggeration.*
 
-In the [browser demo](https://bayrammgok.github.io/sonar-integrity/), select a cell or move the northing slider to inspect an east–west depth section. Download the occupied cells as CSV. The demo serves a precomputed grid. To regenerate it from the linked ALL file with version 1.0.0, run `python tools/build_demo.py PATH_TO_ALL` in a source checkout.
+In the [browser demo](https://bayrammgok.github.io/sonar-integrity/), select a cell or move the northing slider to inspect an east–west depth section. Download the occupied cells as CSV. The NOAA example uses a precomputed grid. **Open sonar file** processes supported ALL, KMALL and metric CSV locally in a browser worker. No installation or file upload is required. See [browser limits and verification](docs/browser.md). To regenerate it from the linked ALL file with version 1.0.0, run `python tools/build_demo.py PATH_TO_ALL` in a source checkout.
 
 In Studio, try the same file at 2 m spacing. Compare the gaps at the edges with the missing cells in `grids.npz`. The ZIP includes the settings and input SHA-256 in `run.json` so a colleague can identify the recording and repeat the analysis.
 

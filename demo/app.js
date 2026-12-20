@@ -1,15 +1,5 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
-fetch("survey.json")
-  .then((r) => r.json())
-  .then(start)
-  .catch((e) => {
-    $("loading").hidden = false;
-    $("loading").textContent =
-      "Survey unavailable. Reload or download the grid.";
-    console.error(e);
-  });
-
 function start(data) {
   const {
     shape: [rows, cols],
@@ -20,6 +10,17 @@ function start(data) {
     minimum,
     maximum,
   } = data;
+  const cx = (cols - 1) / 2,
+    cy = (rows - 1) / 2,
+    mid = (minimum + maximum) / 2;
+  const width = Math.max(rows, cols) * h,
+    relief = maximum - minimum;
+  const initialScale = $("scale").value;
+  const filled = d.findIndex((z) => z != null);
+  const middle = rows - 1 - Number($("row").value);
+  if (!d.slice(middle * cols, (middle + 1) * cols).some((z) => z != null))
+    $("row").value = rows - 1 - Math.floor(filled / cols);
+  const initialRow = $("row").value;
   const colors = [
     "#ffe6a1",
     "#ffb469",
@@ -51,13 +52,10 @@ function start(data) {
   for (let k = 0; k < d.length; k++) {
     const j = k % cols,
       i = Math.floor(k / cols);
-    vertices.push((j - 92) * h, 83 - (d[k] ?? 83), (i - 105) * h);
+    vertices.push((j - cx) * h, mid - (d[k] ?? mid), (i - cy) * h);
     const t = Math.max(
       0,
-      Math.min(
-        4.99999,
-        (5 * ((d[k] ?? maximum) - minimum)) / (maximum - minimum),
-      ),
+      Math.min(4.99999, (5 * ((d[k] ?? maximum) - minimum)) / (relief || 1)),
     );
     const a = Math.floor(t);
     rgb.push(
@@ -83,10 +81,20 @@ function start(data) {
       side: THREE.DoubleSide,
     }),
   );
+  const cloudGeo = geo.clone();
+  cloudGeo.setIndex(d.flatMap((z, i) => (z == null ? [] : [i])));
+  const cloud = new THREE.Points(
+    cloudGeo,
+    new THREE.PointsMaterial({ size: 4, vertexColors: true }),
+  );
+  scene.add(cloud);
+  $("mode").disabled = !faces.length;
+  if (!faces.length) $("mode").value = "point";
+  $("mode").onchange = () => draw();
   const light = new THREE.DirectionalLight(0xffffff, 2.1);
   light.position.set(-1, 0.65, -0.5);
   scene.add(light, new THREE.AmbientLight(0xffffff, 1.95));
-  const grid = new THREE.GridHelper(500, 10, 0x436375, 0x436375);
+  const grid = new THREE.GridHelper(width * 1.2, 10, 0x436375, 0x436375);
   grid.material.transparent = true;
   grid.material.opacity = 0.35;
   const line = new THREE.LineSegments(
@@ -95,7 +103,7 @@ function start(data) {
   );
   line.renderOrder = 2;
   const dot = new THREE.Mesh(
-    new THREE.SphereGeometry(3, 16, 12),
+    new THREE.SphereGeometry(width * 0.007, 16, 12),
     new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }),
   );
   dot.renderOrder = 3;
@@ -111,7 +119,18 @@ function start(data) {
   function draw() {
     if (!renderer) return;
     const ratio = map.clientWidth / map.clientHeight;
-    const half = Math.max(250, 325 / ratio) / zoom;
+    const span = Math.max(width, plan ? 0 : relief * +$("scale").value * 1.35);
+    const half = Math.max(0.59 * span, (0.77 * span) / ratio) / zoom;
+    cam.near = span * 0.01;
+    cam.far = span * 10;
+    const distance = ((half * 2) / map.clientHeight) * 85;
+    const bar =
+      10 ** Math.floor(Math.log10(distance)) *
+      ([5, 2, 1].find(
+        (a) => a * 10 ** Math.floor(Math.log10(distance)) <= distance,
+      ) || 1);
+    $("bar").style.width = (bar / distance) * 85 + "px";
+    $("bar").textContent = +bar.toPrecision(4) + " m";
     cam.left = -half * ratio;
     cam.right = half * ratio;
     cam.top = half;
@@ -122,11 +141,14 @@ function start(data) {
         Math.sin(tilt),
         Math.cos(spin) * Math.cos(tilt),
       )
-      .multiplyScalar(1200);
+      .multiplyScalar(span * 4);
     cam.lookAt(0, 0, 0);
     cam.updateProjectionMatrix();
     mesh.scale.y = +$("scale").value;
-    grid.position.y = -12 * mesh.scale.y;
+    grid.position.y = -relief * 0.5 * mesh.scale.y - width * 0.025;
+    cloud.scale.copy(mesh.scale);
+    cloud.visible = $("mode").value === "point";
+    mesh.visible = !cloud.visible;
     line.scale.y = mesh.scale.y;
     dot.visible = pick != null;
     if (dot.visible)
@@ -134,29 +156,52 @@ function start(data) {
     renderer.render(scene, cam);
   }
   function profile() {
-    ctx.clearRect(0, 0, 600, 300);
-    ctx.font = "21px monospace";
-    const y = (z) => 18 + (z - 73) * 10;
+    ctx.clearRect(0, 0, 1200, 300);
+    $("download").disabled = !picks.length;
+    if (!picks.length) {
+      $("readout").textContent = "No detections";
+      return;
+    }
+    ctx.font = "22px monospace";
+    const y = (z) => 22 + ((z - minimum) * 198) / (relief || 1);
     const x = (k) =>
-      60 + ((k - picks[0]) * 512) / Math.max(1, picks.at(-1) - picks[0]);
-    for (const z of [75, 80, 85, 90]) {
-      ctx.fillStyle = "#a0b3c0";
-      ctx.fillText(z, 6, y(z) + 6);
-      ctx.fillStyle = "#324655";
-      ctx.fillRect(58, y(z), 520, 1);
+      155 + ((k - picks[0]) * 995) / Math.max(1, picks.at(-1) - picks[0]);
+    for (const z of relief ? [minimum, mid, maximum] : [minimum]) {
+      ctx.fillStyle = "#a5c2d2";
+      ctx.fillText(z.toFixed(2), 6, y(z) + 6);
+      ctx.fillStyle = "#314556";
+      ctx.fillRect(150, y(z), 1010, 1);
     }
     ctx.fillStyle = "#a0b3c0";
-    ctx.fillText("W", 60, 265);
-    ctx.fillText("E", 557, 265);
-    ctx.fillText((picks.at(-1) - picks[0]) * h + " m span", 240, 265);
+    ctx.fillText("W", 155, 276);
+    ctx.fillText("E", 1140, 276);
+    ctx.fillText(
+      +((picks.at(-1) - picks[0]) * h).toFixed(3) + " m span",
+      550,
+      276,
+    );
     ctx.strokeStyle = ctx.fillStyle = "#79e0ce";
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 4;
     ctx.beginPath();
     picks.forEach((k, n) => {
       ctx[n && k === picks[n - 1] + 1 ? "lineTo" : "moveTo"](x(k), y(d[k]));
       ctx.fillRect(x(k) - 2, y(d[k]) - 2, 4, 4);
     });
     ctx.stroke();
+    const fill = ctx.createLinearGradient(0, 20, 0, 228);
+    fill.addColorStop(0, "rgba(110,225,209,.38)");
+    fill.addColorStop(1, "rgba(110,225,209,.02)");
+    ctx.fillStyle = fill;
+    for (let n = 1; n < picks.length; n++) {
+      const k = picks[n];
+      if (picks[n - 1] !== k - 1) continue;
+      ctx.beginPath();
+      ctx.moveTo(x(k - 1), y(d[k - 1]));
+      ctx.lineTo(x(k), y(d[k]));
+      ctx.lineTo(x(k), 228);
+      ctx.lineTo(x(k - 1), 228);
+      ctx.fill();
+    }
     if (pick != null) {
       ctx.fillStyle = "white";
       ctx.beginPath();
@@ -192,7 +237,7 @@ function start(data) {
   }
   $("row").oninput = () => section();
   chart.onclick = (e) => {
-    const i = ((e.offsetX / chart.clientWidth) * 600 - 60) / 512;
+    const i = ((e.offsetX / chart.clientWidth) * 1200 - 155) / 995;
     const k = picks[0] + Math.round(i * (picks.at(-1) - picks[0]));
     pick = picks.includes(k) ? k : null;
     profile();
@@ -207,7 +252,7 @@ function start(data) {
     a.href = URL.createObjectURL(
       new Blob([csv.join("\n")], { type: "text/csv" }),
     );
-    a.download = "FA2806-row-" + row + ".csv";
+    a.download = "section-row-" + row + ".csv";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
@@ -216,10 +261,12 @@ function start(data) {
   $("loading").hidden = true;
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   map.append(renderer.domElement);
-  new ResizeObserver(() => {
+  const observer = new ResizeObserver(() => {
     renderer.setSize(map.clientWidth, map.clientHeight, false);
     draw();
-  }).observe(map);
+  });
+  observer.observe(map);
+  view(false);
   function view(flat) {
     plan = flat;
     spin = flat ? 0 : 0.48;
@@ -233,8 +280,8 @@ function start(data) {
   $("plan").onclick = () => view(true);
   $("orbit").onclick = () => view(false);
   $("reset").onclick = () => {
-    $("scale").value = 6;
-    $("row").value = 185;
+    $("scale").value = initialScale;
+    $("row").value = initialRow;
     view(false);
     section();
   };
@@ -278,9 +325,10 @@ function start(data) {
       { x: (x / r.width) * 2 - 1, y: 1 - (y / r.height) * 2 },
       cam,
     );
-    const p = ray.intersectObject(mesh)[0]?.point;
+    ray.params.Points.threshold = (8 * cam.top) / map.clientHeight;
+    const p = ray.intersectObject(cloud.visible ? cloud : mesh)[0]?.point;
     if (!p) return;
-    const k = Math.round(p.z / h + 105) * cols + Math.round(p.x / h + 92);
+    const k = Math.round(p.z / h + cy) * cols + Math.round(p.x / h + cx);
     if (d[k] == null) return;
     $("tip").hidden = false;
     $("tip").style.left = Math.min(x + 12, r.width - 105) + "px";
@@ -316,4 +364,14 @@ function start(data) {
   };
   map.onpointercancel = () => (drag = null);
   map.onpointerleave = () => ($("tip").hidden = true);
+  return () => {
+    observer.disconnect();
+    scene.traverse((obj) => {
+      obj.geometry?.dispose();
+      obj.material?.dispose();
+    });
+    renderer.domElement.remove();
+    renderer.dispose();
+    renderer.forceContextLoss();
+  };
 }
