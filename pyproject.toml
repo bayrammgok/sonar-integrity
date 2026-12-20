@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sonar-integrity"
-version = "0.4.0"
+version = "0.5.0.dev0"
 description = "Exact first-return sensitivity and replay diagnostics for imaging sonar"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "rosbags>=0.11,<0.12"]
@@ -20,6 +20,7 @@ sonar_integrity = ["audit.html"]
 
 [project.scripts]
 sonar-audit = "sonar_integrity.audit:main"
+sonar-clock = "sonar_integrity.clocks:main"
 sonar-integrity = "sonar_integrity.__main__:main"
 
 [tool.pytest.ini_options]

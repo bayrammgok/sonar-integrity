@@ -1,0 +1,4 @@
+track,train,held_out,lag_ms,early_ms,late_ms,raw_yaw_rmse_deg,candidate_yaw_rmse_deg,raw_step_mm,raw_chain_mm,gyro_shift_step_mm,gyro_shift_chain_mm,sonar_shift_step_mm,sonar_shift_chain_mm
+line,30,15,-80,-60,-80,0.12747,0.27145,7.9204,26.4148,7.7556,16.1483,7.1633,18.1215
+L-shape,40,21,-80,-40,-80,0.24809,0.77596,14.5905,75.7708,12.51,55.1089,13.0138,45.3401
+circle,116,40,-70,-60,-80,0.37406,0.74393,23.5641,158.6424,12.6032,162.1328,13.3766,152.2997

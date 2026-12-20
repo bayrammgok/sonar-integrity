@@ -1,0 +1,10 @@
+track,offset_ms,drift_ppm,fit_ppm,held_out_count,max_error_ns
+line,0,0,0.0,61,0
+line,80,45,45.000008,61,1
+line,-80,-45,-45.000008,61,1
+L-shape,0,0,0.0,86,0
+L-shape,80,45,44.999974,86,1
+L-shape,-80,-45,-44.999974,86,1
+circle,0,0,0.0,227,0
+circle,80,45,44.999989,227,1
+circle,-80,-45,-44.999989,227,1

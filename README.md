@@ -10,6 +10,8 @@ This offline Python tool answers that question for each beam of a fixed first-re
 
 ## Audit a recording
 
+[Clock diagnostics and alignment experiments](docs/clocks.md) · Inspect sonar, IMU and DVL clocks before fusion. Only independently matched events can produce a bounded clock proposal.
+
 **[ROS 2 and MCAP quick start](docs/ros2.md)** · Audit a polar mono8 or 8UC1 Image topic in a rosbag2 directory, SQLite DB3 or ROS 2 MCAP file. Supply the range scale and row order from your instrument settings.
 
 **Bring your own sonar data** · [NumPy and HDF5 quick start, schema and independent trial](docs/arrays.md).
