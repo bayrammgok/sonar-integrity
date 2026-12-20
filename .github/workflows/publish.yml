@@ -25,7 +25,9 @@ jobs:
           test "$(gh release view "$TAG" -R "$REPO" --json isDraft -q .isDraft)" = false
           test "$(gh api "repos/$REPO/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
           gh release download "$TAG" -R "$REPO" -p '*.whl' -p '*.tar.gz' -p SHA256SUMS
-          sha256sum --strict -c SHA256SUMS
+          test "$(wc -l < SHA256SUMS)" -eq 2
+          sha256sum *.whl *.tar.gz | sort -k2 > expected.txt
+          diff -u expected.txt <(tr -d '\r' < SHA256SUMS | sort -k2)
           test "$(ls -1 *.whl *.tar.gz | wc -l)" -eq 2
           test -f "sonar_integrity-${TAG#v}-py3-none-any.whl"
           test -f "sonar_integrity-${TAG#v}.tar.gz"

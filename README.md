@@ -2,17 +2,19 @@
 
 Inspect imaging sonar recordings and explore georeferenced bottom detections in a local browser. Export portable analysis bundles without uploading a survey to a cloud service.
 
-**1.0.0rc1 · Research preview.** For trusted data only. Not for navigation, chart production or safety decisions. No absolute depth accuracy claim.
+**1.0.0 · Research software.** For trusted data only. Not for navigation, chart production or safety decisions. No absolute depth accuracy claim.
 
-![Synthetic ridge in the local Studio viewer](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/release/studio-v1/docs/studio.png)
+![Synthetic ridge in the local Studio viewer](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/v1.0.0/docs/studio.png)
 
 ## Launch Studio
 
 With [uv](https://docs.astral.sh/uv/) and Git installed, run:
 
 ```sh
-uvx --python 3.12 --from git+https://github.com/bayrammgok/sonar-integrity.git@release/studio-v1 sonar-studio
+uvx --python 3.12 --from git+https://github.com/bayrammgok/sonar-integrity.git@v1.0.0 sonar-studio
 ```
+
+For the PyPI distribution, use `python -m pip install sonar-integrity==1.0.0` followed by `sonar-studio`.
 
 Or, in a Python 3.11–3.13 virtual environment at this checkout:
 
