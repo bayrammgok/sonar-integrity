@@ -115,7 +115,9 @@ def sovis(path, table):
             )
 
 
-def aris(path, table, first, last):
+def aris(path, table, first, last, hashes=None):
+    import hashlib
+
     from PIL import Image
 
     with path.open(encoding="utf-8-sig", newline="") as f:
@@ -124,7 +126,10 @@ def aris(path, table, first, last):
             if (first is not None and n < first) or (last is not None and n > last):
                 continue
             file = path.parent / "aris_raw" / f"{n:04d}.pgm"
-            with Image.open(file) as im:
+            raw = file.read_bytes()
+            if hashes is not None:
+                hashes.append(hashlib.sha256(raw).hexdigest())
+            with Image.open(io.BytesIO(raw)) as im:
                 a = np.array(im)
             if (
                 len(a) != int(row["SamplesPerBeam"])

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sonar-integrity"
-version = "0.2.0"
+version = "0.3.0"
 description = "Exact first-return sensitivity and replay diagnostics for imaging sonar"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "rosbags>=0.11,<0.12"]

@@ -19,7 +19,7 @@ sonar-audit demo --out demo-report
 
 Open **demo-report/index.html**. Inspect individual pings, compare two detector thresholds and locate clock gaps or near-field concentration. The standalone report comes with CSV and JSON for analysis. The original `sonar-integrity` command remains available.
 
-[Recording audit guide](docs/audit.md) · Oculus ROS1 · SOVIS Parquet · DFKI ARIS exports
+[Non-destructive repair views](docs/repair.md) · [Recording audit guide](docs/audit.md) · Oculus ROS1 · SOVIS Parquet · DFKI ARIS exports
 
 ![Synthetic audit showing detection coverage, near-field concentration and an interactive ping trace](docs/audit-demo.png)
 

@@ -5,21 +5,23 @@ import csv
 import hashlib
 import json
 import sys
+import tempfile
 from importlib.resources import files
 from pathlib import Path
 
 from . import records
 from .inspection import inspect
+from .repair import DEFINITIONS, dfki_table, prepare
 
 
-def save(result, out):
+def save(result, out, *, prepared=False):
     raw = json.dumps(result, allow_nan=False, separators=(",", ":"))
     template = (
         files("sonar_integrity").joinpath("audit.html").read_text(encoding="utf8")
     )
     html = template.replace("__REPORT__", raw.replace("<", "\\u003c"))
     out.mkdir(parents=True, exist_ok=True)
-    if any(out.iterdir()):
+    if not prepared and any(out.iterdir()):
         raise ValueError("Choose a new or empty output directory")
     (out / "audit.json").write_text(raw + "\n", encoding="utf8")
     with (out / "pings.csv").open("x", encoding="utf8", newline="") as f:
@@ -47,7 +49,21 @@ def main(argv=None):
     p.add_argument("--threshold", type=int, default=40)
     p.add_argument("--compare", type=int)
     p.add_argument("--tolerance", type=float, default=0.25)
+    p.add_argument(
+        "--repair",
+        action="store_true",
+        help="Create a separate segmented view in a new directory",
+    )
+    p.add_argument(
+        "--dfki-definitions",
+        type=Path,
+        help="Pinned ARIS beam definition file, read as literals only",
+    )
     a = p.parse_args(argv)
+    if a.dfki_definitions and (a.kind != "aris" or not a.repair or a.bearings):
+        p.error("--dfki-definitions needs aris --repair without --bearings")
+    if a.repair and a.out.exists():
+        p.error("Repair requires a new output path")
     if (a.kind == "demo") != (a.input is None):
         p.error("Provide a recording except in demo mode")
     if (a.kind == "oculus") != (a.order is not None):
@@ -59,13 +75,20 @@ def main(argv=None):
     try:
         if a.out.exists() and any(a.out.iterdir()):
             raise ValueError("Choose a new or empty output directory")
+        calibration = digest(a.bearings) if a.bearings else None
         table = records.read_table(a.bearings, a.kind) if a.bearings else None
+        fingerprint = digest(a.input) if a.input else None
+        if a.dfki_definitions:
+            table = dfki_table(fingerprint, a.dfki_definitions)
         if a.kind == "demo":
             frames = records.demo()
         elif a.kind == "oculus":
             frames = records.oculus(a.input, a.order)
         elif a.kind == "aris":
-            frames = records.aris(a.input, table, a.first, a.last)
+            hashes = []
+            frames = records.aris(
+                a.input, table, a.first, a.last, hashes if a.repair else None
+            )
         else:
             frames = records.sovis(a.input, table)
         data = inspect(frames, a.threshold, a.compare, a.tolerance)
@@ -76,11 +99,35 @@ def main(argv=None):
             else [],
             source=a.kind,
             order=a.order or "near",
-            input_sha256=digest(a.input) if a.input else None,
-            bearings_sha256=digest(a.bearings) if a.bearings else None,
+            input_sha256=fingerprint,
+            bearings_sha256=calibration,
+            definition_sha256=DEFINITIONS if a.dfki_definitions else None,
             comparison="manual" if a.compare is not None else "first frame P95",
         )
-        save(data, a.out)
+        if a.repair:
+            a.out.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=a.out.parent) as temp:
+                staged = Path(temp) / "view"
+                staged.mkdir()
+                prepare(data, a.input, staged, table)
+                if a.input and digest(a.input) != fingerprint:
+                    raise ValueError("Input changed during audit")
+                if a.bearings and digest(a.bearings) != calibration:
+                    raise ValueError("Bearing file changed during audit")
+                if a.kind == "aris":
+                    for row, sha in zip(data["rows"], hashes, strict=True):
+                        row["frame_sha256"] = sha
+                save(data, staged, prepared=True)
+                manifest = "".join(
+                    f"{digest(file)}  {file.name}\n"
+                    for file in sorted(staged.iterdir())
+                )
+                (staged / "SHA256SUMS").write_text(manifest, encoding="ascii")
+                if a.out.exists():
+                    raise ValueError("Output already exists")
+                staged.rename(a.out)
+        else:
+            save(data, a.out)
     except ImportError as exc:
         p.error(f"{exc}. Install the audit extra.")
     except (ValueError, OSError, KeyError, TypeError) as exc:

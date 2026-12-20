@@ -5,7 +5,7 @@
 <header><div><b>Sonar Integrity</b><small>Bayram Gök &nbsp; / &nbsp; Recording audit</small></div></header>
 <main><div class="flex"><h1 id="title"></h1><button onclick="window.print()">Print / PDF</button></div>
 <p id="scope"></p><div class="grid" id="facts"></div>
-<section><h2>Detector sensitivity</h2><p id="params"></p><div class="scroll"><table><thead><tr><th>Intensity threshold</th><th>Detections</th><th>Coverage</th><th>First center / hits</th><th>First center / high margin</th></tr></thead><tbody id="levels"></tbody></table></div><p id="take" class="note"></p>
+<section id="repair" hidden><h2>Derived view</h2><p id="policy"></p></section><section><h2>Detector sensitivity</h2><p id="params"></p><div class="scroll"><table><thead><tr><th>Intensity threshold</th><th>Detections</th><th>Coverage</th><th>First center / hits</th><th>First center / high margin</th></tr></thead><tbody id="levels"></tbody></table></div><p id="take" class="note"></p>
 <details><summary>Read the metrics</summary><p>One observation per beam per ping. First center is range row 1, the earliest valid three-row median. High margin includes all hits at or above each run's 75th percentile of integer break costs, including ties. A high cost can protect a near-field artifact. No physical accuracy or pose quality is inferred.</p></details></section>
 <section><div class="flex"><h2>Ping timeline</h2><select aria-label="Timeline metric" id="metric"><option value="first">First center / hits</option><option value="hits">Detection coverage</option><option value="rail">Pixels at 255</option></select></div>
 <p><b class="teal">● Baseline</b> &nbsp; <b class="rust">● Comparison</b> &nbsp; · &nbsp; Select a ping or use the arrow keys on the slider.</p>
@@ -16,6 +16,11 @@
 <script>
 const data=__REPORT__, rows=data.rows, $=id=>document.getElementById(id), fmt=x=>x.toLocaleString('en-US'), pct=(n,d)=>d?(100*n/d).toFixed(2)+'%':'—', [a,b]=data.levels;
 $('title').textContent=({demo:'Synthetic demonstration',oculus:'Oculus · ROS 1',aris:'ARIS · Raw frames',sovis:'SOVIS · Polar frames'})[data.source];
+if(data.repair){
+const v=data.repair;
+$('repair').hidden=false;
+$('policy').textContent=v.profile+' · '+v.retained_pings+' pings retained · '+v.segments+' segments in pings.csv.'+(v.pose_roles?' Candidate body poses: '+v.pose_roles.candidate_body+'. '+v.unbracketed_pings+' pings without a reference bracket. Inspect poses.csv before use.':'')+' Original measurements are unchanged.';
+}
 $('scope').textContent='Ping IDs '+rows[0].ping+' → '+rows.at(-1).ping+'   /   '+data.order+' row first   /   '+(data.source==='demo'?'Generated data only':'Recorded data');
 $('facts').innerHTML=[['Pings',fmt(rows.length)],['Beam observations',fmt(data.beams)],['Median interval',data.median_dt_ms===null?'—':data.median_dt_ms.toFixed(1)+' ms'],['Flagged pings',fmt(rows.filter(r=>r.flags.length).length)]].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('');
 $('params').textContent='Range tolerance '+data.tolerance_m+' m. Comparison uses '+data.comparison+'. Thresholds are diagnostic, not recommendations.';
