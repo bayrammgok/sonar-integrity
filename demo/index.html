@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="data:," />
+    <title>Sonar Integrity · Explore a NOAA survey</title>
+  <meta
+    name="description"
+    content="Explore 78,133 real bottom detections in 3D and extract a depth profile from the NOAA FA2806 multibeam survey."
+  />
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <svg viewBox="0 0 48 38" width="38" aria-hidden="true">
+      <path
+        d="M3 8Q24 39 45 8M6 19Q24 43 42 19M12 31Q24 41 36 31"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="3"
+      />
+      <circle cx="24" cy="9" r="5" fill="currentColor" />
+    </svg>
+    <strong>Sonar Integrity</strong
+    ><span class="label">Studio / Field demo</span>
+    <a href="https://github.com/bayrammgok/sonar-integrity">GitHub ↗</a>
+    <a
+      class="primary"
+      href="https://github.com/bayrammgok/sonar-integrity#launch-studio"
+      >Get Studio ↗</a
+    >
+  </header>
+  <main>
+    <section>
+      <div class="heading">
+        <div>
+          <small>NOAA &nbsp; / &nbsp; FA2806 &nbsp; · &nbsp; 23 MAY 2017</small>
+          <h1>Multibeam survey</h1>
+        </div>
+        <div class="controls">
+          <button id="orbit" aria-pressed="true">3D</button
+          ><button id="plan" aria-pressed="false">Plan</button
+          ><button id="reset">Reset ↺</button>
+        </div>
+      </div>
+      <div
+        id="map"
+        tabindex="0"
+        aria-label="Depth surface. Drag or use arrow keys to rotate. Use plus and minus to zoom. Select a sounding to inspect its grid cell."
+      ></div>
+      <div id="tip" hidden></div>
+      <div id="loading" role="status">Loading survey…</div>
+      <div class="zoom">
+        <button aria-label="Zoom in" id="plus">+</button
+        ><button aria-label="Zoom out" id="minus">−</button>
+      </div>
+      <div class="base">
+        <div class="legend">
+          <small>DEPTH · M</small>
+          <div class="ramp"></div>
+          <div>73.25 <span>93.28</span></div>
+        </div>
+        <span id="help"
+          >Drag to orbit &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Click to
+          sample</span
+        >
+      </div>
+    </section>
+    <aside>
+      <small>01 &nbsp; / &nbsp; SURFACE</small>
+      <div class="stats">
+        <div><b>78,133</b>Soundings</div>
+        <div><b>2 m</b>Cell mean</div>
+        <div><b>12,920</b>Filled cells</div>
+      </div>
+      <label
+        >Vertical scale
+        <select id="scale">
+          <option value="1">1× true</option>
+          <option value="3">3×</option>
+          <option value="6" selected>6×</option>
+          <option value="10">10×</option>
+        </select></label
+      >
+      <hr />
+      <small>02 &nbsp; / &nbsp; EAST–WEST SECTION</small>
+      <h2 id="readout">Depth profile</h2>
+      <canvas
+        id="chart"
+        width="600"
+        height="300"
+        aria-label="Depth in metres, positive down, along selected row"
+      ></canvas>
+      <label for="row">Northing <output id="north"></output></label>
+      <input type="range" id="row" min="0" max="210" value="185" />
+      <p>
+        Move the line across the survey. Gaps mark cells without detections.
+      </p>
+      <button id="download">↓ &nbsp; Download section CSV</button>
+      <hr />
+      <small>03 &nbsp; / &nbsp; DATA NOTES</small>
+      <p>
+        Precomputed from
+        <a
+          href="https://github.com/noaa-ocs-hydrography/kluster/blob/b6667cbc5ed8a565528130dee41c9fcbe1d2117a/tests/resources/0009_20170523_181119_FA2806.all"
+          >NOAA Kluster ↗</a
+        >
+        with Studio 1.0.0. Local coordinates in metres. No tide or datum
+        correction. Research preview only. Do not use for navigation.
+      </p>
+      <a href="survey.json" download>Grid & metadata ↓</a> &nbsp; · &nbsp;
+      <a href="Three-LICENSE.txt">Three.js</a>
+    </aside>
+  </main>
+  <script src="three.min.js"></script>
+  <script src="app.js"></script>
+</html>
