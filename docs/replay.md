@@ -1,0 +1,77 @@
+# First-return replay study
+
+We replayed all 1,493 pings from three [public UUV recordings](https://github.com/hwgao1101/Sonar_Based_UUV_DataSet). Each column below measures how often the next ping's detection on the same beam moved by more than 0.25 m or disappeared. Lower means greater temporal consistency. The last three columns keep the same 75% budget per recording, with ties averaged.
+
+| Recording | Eligible comparisons | Keep all | Crossing | Prefix peak | Exact margin |
+|---|---:|---:|---:|---:|---:|
+| line | 123,904 | 12.91% | 11.53% | 8.67% | **6.61%** |
+| L-shape | 175,460 | 9.21% | 7.91% | 5.47% | **2.98%** |
+| circle | 460,737 | 12.95% | 11.77% | 8.49% | **6.38%** |
+
+These exploratory comparisons assume row zero is nearest and threshold 40 on 8-bit intensity. Confirm row order with your driver. Reversing it changes the line result from 6.61% to 0.14%. The [full table](results.csv) includes both orders at 40 and near-first at 20 and 60. Rates there are fractions.
+
+**A stable echo can be wrong.** Motion and scene edges can cause real changes. No point correspondence, acoustic calibration, navigation accuracy or safety guarantee is established. Avoid discarding rare returns solely because they score low.
+
+![Event rate by retained fraction on three tracks](risk.png)
+
+## Does it improve navigation?
+
+**No consistent improvement.** At a stride of five, filtering reduced horizontal position RMSE on the circle segment and increased it on both other tracks. On the circle, even a stationary predictor beat both ICP estimates. Check the tracking stream and sensor axes before interpreting a gain.
+
+![Position RMSE for all detections, random selection and exact margin on three tracked tank runs](navigation.png)
+
+[Reproduce the motion-capture comparison and read the literature review](navigation.md) · [Download the results](navigation.csv)
+
+### Motion-aware extension
+
+[Gyro-conditioned scan matching](fusion.md) compares six estimators at three sampling strides and both bearing conventions. Gyro conditioning helped on these tracks. The extra benefit of beam reliability weighting was inconsistent.
+
+### Sonar-only rotation search
+
+[Paired experiments, failure cases and reproduction](search.md) isolate the contribution of detector margins from the effect of rotation initialization. Two turns dominate the apparent gain.
+
+[All starting offsets and two external angular checks](transfer.md) show how processing intermediate scans changes sensitivity to the start frame.
+
+## Run from the repository root
+
+Use Python 3.11–3.13 in a fresh virtual environment. From the repository root:
+
+```sh
+python -m pip install ".[dev]"
+python -m pytest -q
+python tools/download.py ../sonar-data
+sonar-integrity ../sonar-data/line.bag --order near --out ../line-audit
+```
+
+Skip the download for your own ROS1 bag with one compatible OculusPing connection. Use a fresh output folder per run. Existing output files with matching names are replaced. The downloader checks locally observed SHA-256 fingerprints and needs approximately 5.4 GB free during assembly. If the host limits downloads, use the authors' links and rerun the checker with the three named bags in place.
+
+### Use the scores in a notebook
+
+```python
+import numpy as np
+
+with np.load("../line-audit/beams.npz") as d:
+    picks = d["center_bin"]
+    # Illustrative budget of four intensity counts per pixel.
+    keep = (picks >= 0) & (d["break_cost"] > 4)
+    print(keep.sum(axis=1))  # robust picks per ping
+```
+
+For other sonar formats, pass a near-first uint8 array shaped (range bins, beams) directly to the detector:
+
+```python
+from sonar_integrity.core import scores
+import numpy as np
+
+image = np.array([[0], [45], [52], [0], [0]], dtype=np.uint8)
+bins, margin, crossing, prefix = scores(image, resolution=0.01, threshold=40)
+assert (bins.item(), margin.item()) == (1, 6)
+```
+
+## Reproduce the study
+
+```sh
+python tools/replay.py ../sonar-data ../replay
+```
+
+Compare the resulting results.csv with [the reference](results.csv). The script also writes risk.png and detailed per-run diagnostics. Reference environment: Python 3.12.10, NumPy 2.5.5, rosbags 0.11.11, Matplotlib 3.11.2. The test suite uses synthetic inputs only.

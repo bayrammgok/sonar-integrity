@@ -1,4 +1,4 @@
-# Evidence for 1.0.0rc1
+# Evidence for 1.0.0
 
 The browser smoke test exercised selection, local processing and ZIP extraction checks on Windows with Python 3.12 and Chrome. Counts are retained detections, not independent estimates of accuracy.
 

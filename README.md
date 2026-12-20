@@ -1,144 +1,107 @@
 # Sonar Integrity
 
-Inspect imaging sonar recordings and explore georeferenced bottom detections in a local browser. Export portable analysis bundles without uploading a survey to a cloud service.
+[![Tests](https://github.com/bayrammgok/sonar-integrity/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/bayrammgok/sonar-integrity/actions/workflows/tests.yml)
+[![PyPI](https://img.shields.io/pypi/v/sonar-integrity?color=09776e)](https://pypi.org/project/sonar-integrity/)
+[![Python 3.11–3.13 tested](https://img.shields.io/badge/tested_Python-3.11–3.13-335673)](https://github.com/bayrammgok/sonar-integrity/actions/workflows/tests.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-475569)](LICENSE)
 
-**1.0.0 · Research software.** For trusted data only. Not for navigation, chart production or safety decisions. No absolute depth accuracy claim.
+**Inspect a sonar recording before you trust the map.** Find gaps in ping timing, see which first returns are sensitive to noise, or turn multibeam bottom detections into a 3D surface. Studio runs on your computer and keeps survey files local.
 
-![Synthetic ridge in the local Studio viewer](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/v1.0.0/docs/studio.png)
+[Launch Studio](#launch-studio) · [Supported inputs](#bring-a-recording) · [Python example](#measure-first-return-sensitivity) · [Validation](docs/validation.md) · [Releases](https://github.com/bayrammgok/sonar-integrity/releases)
+
+![Studio showing a synthetic seabed ridge with a depth scale, survey controls and grid statistics](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/v1.0.0/docs/studio.png)
+
+*Built-in ridge example · 13,824 synthetic soundings · 2 m cells · 3× vertical exaggeration for display.*
 
 ## Launch Studio
 
-With [uv](https://docs.astral.sh/uv/) and Git installed, run:
+With [uv](https://docs.astral.sh/uv/) installed, run this in a terminal on Windows, macOS or Linux:
 
 ```sh
-uvx --python 3.12 --from git+https://github.com/bayrammgok/sonar-integrity.git@v1.0.0 sonar-studio
+uvx --python 3.12 --from sonar-integrity==1.0.0 sonar-studio
 ```
 
-For the PyPI distribution, use `python -m pip install sonar-integrity==1.0.0` followed by `sonar-studio`.
+**First session.** Orbit the ridge, switch to **Plan view**, then select **Imaging audit** from the example menu. Look for the gap in the ping timeline. Both examples work without a recording. Save **Export ZIP** before the next analysis. Press Ctrl+C in the terminal to stop Studio.
 
-Or, in a Python 3.11–3.13 virtual environment at this checkout:
+<details>
+<summary>Install with pip or generate a report without starting Studio</summary>
+
+In a Python 3.11–3.13 virtual environment:
 
 ```sh
-python -m pip install .
+python -m pip install sonar-integrity==1.0.0
 sonar-studio
 ```
 
-Start with the synthetic ridge or select **Imaging audit**. Drop a supported file, confirm geometry and press **Run analysis**. Download **Export ZIP** before the next run. Ctrl+C ends the session. Use **sonar-studio --no-browser** to open the printed loopback URL manually.
-
-[Studio guide](docs/studio.md) · [Validation and limits](docs/validation.md) · [Release checklist](docs/release.md) · [Third-party notices](NOTICE.md)
-
-- **Survey** — supported Kongsberg ALL and KMALL bottom detections, or metric CSV. Compare layers, inspect a 3D surface and export CSV, NPZ and JSON.
-- **Imaging** — NPZ, HDF5, Oculus ROS 1, SOVIS Parquet and supported ROS 2 image recordings. Generate HTML, CSV and JSON. Segmentation preserves the original.
-- **Command line** — keep using sonar-audit, sonar-clock and sonar-integrity. ARIS frame folders and calibration tables remain CLI workflows.
-
-## First-return analysis
-
-**How much would a sonar image have to change to move a detected return by more than 25 cm or erase it?**
-
-This offline Python tool answers that question for each beam of a fixed first-return detector. Inspect fragile picks before fitting landmarks, compare detector settings on a recorded mission, or export a mask for a downstream experiment. No ROS installation or GPU required.
-
-[Method and proof](docs/method.md) · [All replay results](docs/results.csv) · [Tests](tests/test_integrity.py) · [Contributing](CONTRIBUTING.md)
-
-![Next-ping change rate versus fraction retained on three trajectories. At 75% retention the exact margin has the lowest event rate on all three.](docs/risk.png)
-
-## Audit a recording
-
-[Clock diagnostics and alignment experiments](docs/clocks.md) · Inspect sonar, IMU and DVL clocks before fusion. Only independently matched events can produce a bounded clock proposal.
-
-**[ROS 2 and MCAP quick start](docs/ros2.md)** · Audit a polar mono8 or 8UC1 Image topic in a rosbag2 directory, SQLite DB3 or ROS 2 MCAP file. Supply the range scale and row order from your instrument settings.
-
-**Bring your own sonar data** · [NumPy and HDF5 quick start, schema and independent trial](docs/arrays.md).
-Use your own decoder and export raw polar intensity arrays. No ROS installation is needed.
-
-Run the synthetic example in a fresh Python environment from this checkout:
+If a browser does not open, run `sonar-studio --no-browser` and visit the printed loopback address. For a standalone example report, run:
 
 ```sh
-python -m pip install "."
 sonar-audit demo --out demo-report
 ```
 
-Open **demo-report/index.html**. Inspect individual pings, compare two detector thresholds and locate clock gaps or near-field concentration. The standalone report comes with CSV and JSON for analysis. The original `sonar-integrity` command remains available.
+Open `demo-report/index.html` and use **Locate** to cycle through flagged pings. Choose a fresh output directory for each run.
 
-[Non-destructive repair views](docs/repair.md) · [Recording audit guide](docs/audit.md) · Oculus ROS1 · SOVIS Parquet · DFKI ARIS exports
+</details>
 
-![Synthetic audit showing detection coverage, near-field concentration and an interactive ping trace](docs/audit-demo.png)
+## Bring a recording
 
-### What happened on real recordings?
+Drop one trusted file on **Open recording**, check the acquisition settings and select **Run analysis**. The [Studio guide](docs/studio.md) lists the supported datagrams, grid limits, coordinate conventions and export schema.
 
-We replayed all 1,493 pings from three [public UUV recordings](https://github.com/hwgao1101/Sonar_Based_UUV_DataSet). Each column below measures how often the next ping's detection on the same beam moved by more than 0.25 m or disappeared. Lower means greater temporal consistency. The last three columns keep the same 75% budget per recording, with ties averaged.
+| What you have | Where to start | What you get |
+|---|---|---|
+| Kongsberg ALL (P + XYZ88), supported KMALL MRZ, or metric XYZ + ping CSV | [Survey](docs/studio.md#bottom-detections) · start with Cell mean | 3D preview, surface CSV, NPZ grids and survey metadata |
+| Polar intensity arrays | [NumPy NPZ or HDF5](docs/arrays.md) · check which row is nearest | Ping timeline, threshold comparison, HTML, CSV and JSON |
+| ROS 1 OculusPing, SOVIS Parquet, or [ROS 2 MCAP / DB3](docs/ros2.md) with a supported image topic | [Imaging audit](docs/audit.md) · confirm range scale and row order | Ping-level diagnostics and optional [derived segments](docs/repair.md) |
+| Multi-file bags, ARIS frame directories or clock comparisons | [Audit CLI](docs/audit.md) · [Clock analysis](docs/clocks.md) | Batch diagnostics or timing comparisons |
 
-| Recording | Eligible comparisons | Keep all | Crossing | Prefix peak | Exact margin |
-|---|---:|---:|---:|---:|---:|
-| line | 123,904 | 12.91% | 11.53% | 8.67% | **6.61%** |
-| L-shape | 175,460 | 9.21% | 7.91% | 5.47% | **2.98%** |
-| circle | 460,737 | 12.95% | 11.77% | 8.49% | **6.38%** |
+Studio accepts files up to 1 GiB. Processing can require substantially more RAM. Check coordinates and metadata before sharing an export.
 
-These exploratory comparisons assume row zero is nearest and threshold 40 on 8-bit intensity. Confirm row order with your driver. Reversing it changes the line result from 6.61% to 0.14%. The [full table](docs/results.csv) includes both orders at 40 and near-first at 20 and 60. Rates there are fractions.
+### A real survey strip
 
-**A stable echo can be wrong.** Motion and scene edges can cause real changes. No point correspondence, acoustic calibration, navigation accuracy or safety guarantee is established. Avoid discarding rare returns solely because they score low.
+![NOAA FA2806 in Studio. A narrow survey strip rises toward the upper end. Empty cells remain visible at both ends.](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/main/docs/noaa-fa2806.png)
 
-## Does it improve navigation?
+*NOAA [Kluster FA2806 sample](https://github.com/noaa-ocs-hydrography/kluster/blob/master/tests/resources/0009_20170523_181119_FA2806.all) · 78,133 detections · 185 × 211 grid · 2 m cell mean · 3× display exaggeration.*
 
-**No consistent improvement.** At a stride of five, filtering reduced horizontal position RMSE on the circle segment and increased it on both other tracks. On the circle, even a stationary predictor beat both ICP estimates. Check the tracking stream and sensor axes before interpreting a gain.
+Try the same file at 2 m spacing. Compare the gaps at the edges with the missing cells in `grids.npz`. The ZIP includes the settings and input SHA-256 in `run.json` so a colleague can identify the recording and repeat the analysis.
 
-![Position RMSE for all detections, random selection and exact margin on three tracked tank runs](docs/navigation.png)
+**Research use only.** The preview uses onboard bottom detections. It does not apply a new sound-speed correction, dynamic tides or a vertical datum transformation. Do not use these depths for navigation, charting or safety decisions.
 
-[Reproduce the motion-capture comparison and read the literature review](docs/navigation.md) · [Download the results](docs/navigation.csv)
+## Measure first-return sensitivity
 
-### Motion-aware extension
-
-[Gyro-conditioned scan matching](docs/fusion.md) compares six estimators at three sampling strides and both bearing conventions. Gyro conditioning helped on these tracks. The extra benefit of beam reliability weighting was inconsistent.
-
-### Sonar-only rotation search
-
-[Paired experiments, failure cases and reproduction](docs/search.md) isolate the contribution of detector margins from the effect of rotation initialization. Two turns dominate the apparent gain.
-
-[All starting offsets and two external angular checks](docs/transfer.md) show how processing intermediate scans changes sensitivity to the start frame.
-
-## Quick start
-
-Use Python 3.11 or 3.12 in a fresh virtual environment. From the repository root:
-
-```sh
-python -m pip install ".[dev]"
-python -m pytest -q
-python tools/download.py ../sonar-data
-sonar-integrity ../sonar-data/line.bag --order near --out ../line-audit
-```
-
-Skip the download for your own ROS1 bag with one compatible OculusPing connection. Use a fresh output folder per run. Existing output files with matching names are replaced. The downloader checks locally observed SHA-256 fingerprints and needs approximately 5.4 GB free during assembly. If the host limits downloads, use the authors' links and rerun the checker with the three named bags in place.
-
-### Use the scores in a notebook
+How much would the intensity values have to change to move a detected return by more than 25 cm or erase it? The Python API computes the smallest such perturbation for each beam under a specified detector model.
 
 ```python
 import numpy as np
-
-with np.load("../line-audit/beams.npz") as d:
-    picks = d["center_bin"]
-    # Illustrative budget of four intensity counts per pixel.
-    keep = (picks >= 0) & (d["break_cost"] > 4)
-    print(keep.sum(axis=1))  # robust picks per ping
-```
-
-For other sonar formats, pass a near-first uint8 array shaped (range bins, beams) directly to the detector:
-
-```python
 from sonar_integrity.core import scores
-import numpy as np
 
+# One beam, nearest bin first. Each row spans 1 cm.
 image = np.array([[0], [45], [52], [0], [0]], dtype=np.uint8)
 bins, margin, crossing, prefix = scores(image, resolution=0.01, threshold=40)
 assert (bins.item(), margin.item()) == (1, 6)
 ```
 
-## Reproduce the study
+The first three samples have median 45. Lowering 45 by five counts still meets the threshold of 40. Lowering it by six removes the detection. The margin measures sensitivity in intensity counts. A stable echo can still be wrong.
+
+[Detector definition and proof](docs/method.md) · [Replay scripts and notebook example](docs/replay.md) · [Reference CSV](docs/results.csv)
+
+## What the experiments show
+
+| Question | Observation | Evidence |
+|---|---|---|
+| Do high-margin picks persist? | Across 1,493 pings on three tracks, exact margin had the lowest next-ping change rate among three rankings at 75% retention. Results depend strongly on row order. | [Replay comparison](docs/replay.md) |
+| Does filtering improve navigation? | At stride five, position RMSE fell on one track and rose on two. Gyro conditioning helped, but the extra benefit of reliability weighting varied. | [Navigation](docs/navigation.md) · [Fusion](docs/fusion.md) · [Rotation](docs/search.md) · [Transfer](docs/transfer.md) |
+| Which surface model wins? | The local plane had the lowest RMSE at Monroe Lake B and BathyCube at Monroe City Lake. Neither comparison establishes absolute depth accuracy. | [Shared QA points and limitations](docs/validation.md) |
+
+## Development
+
+From a source checkout in a fresh virtual environment:
 
 ```sh
-python tools/replay.py ../sonar-data ../replay
+python -m pip install ".[dev]"
+python -m pytest -q
+ruff check .
 ```
 
-Compare the resulting results.csv with [the reference](docs/results.csv). The script also writes risk.png and detailed per-run diagnostics. Reference environment: Python 3.12.10, NumPy 2.5.5, rosbags 0.11.11, Matplotlib 3.11.2. The test suite uses synthetic inputs only.
+[Contributing](CONTRIBUTING.md) · [Release checks](docs/release.md) · [MIT license](LICENSE) · [Third-party notices](NOTICE.md)
 
-## Scope and attribution
-
-Independent research software released under [MIT](LICENSE). The data remain with the [dataset authors](https://github.com/hwgao1101/Sonar_Based_UUV_DataSet). Consult their terms and citation instructions before use. No recordings are distributed here. The term integrity refers only to detector sensitivity under the specified intensity model.
+Raw survey recordings are not bundled. Follow the original providers’ terms and citation guidance, including those for the [UUV replay dataset](https://github.com/hwgao1101/Sonar_Based_UUV_DataSet).
