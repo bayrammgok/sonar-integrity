@@ -2,7 +2,7 @@
 
 Inspect imaging sonar recordings and explore georeferenced bottom detections in a local browser. Export portable analysis bundles without uploading a survey to a cloud service.
 
-**1.0.0rc1 · Research preview.** For trusted data only. Not for navigation, chart production or safety decisions. No absolute depth accuracy claim.
+**1.0.0rc1 Â· Research preview.** For trusted data only. Not for navigation, chart production or safety decisions. No absolute depth accuracy claim.
 
 ![Synthetic ridge in the local Studio viewer](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/release/studio-v1/docs/studio.png)
 
@@ -14,7 +14,7 @@ With [uv](https://docs.astral.sh/uv/) and Git installed, run:
 uvx --python 3.12 --from git+https://github.com/bayrammgok/sonar-integrity.git@release/studio-v1 sonar-studio
 ```
 
-Or, in a Python 3.11–3.13 virtual environment at this checkout:
+Or, in a Python 3.11â€“3.13 virtual environment at this checkout:
 
 ```sh
 python -m pip install .
@@ -23,11 +23,11 @@ sonar-studio
 
 Start with the synthetic ridge or select **Imaging audit**. Drop a supported file, confirm geometry and press **Run analysis**. Download **Export ZIP** before the next run. Ctrl+C ends the session. Use **sonar-studio --no-browser** to open the printed loopback URL manually.
 
-[Studio guide](docs/studio.md) · [Validation and limits](docs/validation.md) · [Release checklist](docs/release.md) · [Third-party notices](NOTICE.md)
+[Studio guide](docs/studio.md) Â· [Validation and limits](docs/validation.md) Â· [Release checklist](docs/release.md) Â· [Third-party notices](NOTICE.md)
 
-- **Survey** — supported Kongsberg ALL and KMALL bottom detections, or metric CSV. Compare layers, inspect a 3D surface and export CSV, NPZ and JSON.
-- **Imaging** — NPZ, HDF5, Oculus ROS 1, SOVIS Parquet and supported ROS 2 image recordings. Generate HTML, CSV and JSON. Segmentation preserves the original.
-- **Command line** — keep using sonar-audit, sonar-clock and sonar-integrity. ARIS frame folders and calibration tables remain CLI workflows.
+- **Survey** â€” supported Kongsberg ALL and KMALL bottom detections, or metric CSV. Compare layers, inspect a 3D surface and export CSV, NPZ and JSON.
+- **Imaging** â€” NPZ, HDF5, Oculus ROS 1, SOVIS Parquet and supported ROS 2 image recordings. Generate HTML, CSV and JSON. Segmentation preserves the original.
+- **Command line** â€” keep using sonar-audit, sonar-clock and sonar-integrity. ARIS frame folders and calibration tables remain CLI workflows.
 
 ## First-return analysis
 
