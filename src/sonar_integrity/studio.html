@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sonar Integrity · Studio</title>
+    <link rel="stylesheet" href="studio.css" />
+  </head>
+  <body>
+    <header>
+      <svg viewBox="0 0 48 38" width="42" aria-hidden="true">
+        <path
+          d="M3 8Q24 39 45 8M6 19Q24 43 42 19M12 31Q24 41 36 31"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+        />
+        <circle cx="24" cy="8" r="4" fill="currentColor" /></svg
+      ><strong>Sonar Integrity</strong><span>Studio</span
+      ><small>● &nbsp; LOCAL SESSION</small>
+    </header>
+    <main>
+      <aside>
+        <h2>Workspace</h2>
+        <label id="pick"
+          ><input
+            type="file"
+            id="file"
+            accept=".all,.kmall,.csv,.bag,.npz,.h5,.hdf5,.parquet,.mcap,.db3"
+          /><b id="filename">Open recording</b
+          ><span>Drop a file or browse</span></label
+        >
+        <p>
+          Bathymetry · ALL, KMALL, XYZ CSV<br />Imaging · NPZ, HDF5, ROS 1 bag,
+          MCAP, DB3, SOVIS Parquet
+        </p>
+        <label
+          >Example<select id="example">
+            <option value="survey">Seabed ridge · synthetic</option>
+            <option value="demo">Imaging audit · synthetic</option>
+          </select></label
+        >
+        <section id="terrain">
+          <label
+            >Surface<select id="method">
+              <option value="mean">Cell mean</option>
+              <option value="local">Adaptive local · experimental</option>
+              <option value="balanced">Balanced · 48 × 48 grid only</option>
+            </select></label
+          >
+          <label
+            >Grid spacing (m)<input
+              id="cell"
+              type="number"
+              value="2"
+              min=".01"
+              step="any"
+          /></label>
+        </section>
+        <section hidden id="imaging">
+          <label
+            >Detection threshold<input
+              id="threshold"
+              type="number"
+              value="40"
+              min="0"
+              max="255"
+          /></label>
+          <label id="row"
+            >First range row<select id="order">
+              <option value="">Choose orientation</option>
+              <option value="near">Nearest first</option>
+              <option value="far">Farthest first</option>
+            </select></label
+          >
+          <div hidden id="ros">
+            <label
+              >ROS 2 topic<input id="topic" placeholder="/sonar/image" /></label
+            ><label
+              >Bin spacing (m)<input
+                id="resolution_m"
+                type="number"
+                step="any" /></label
+            ><label
+              >Near origin (m)<input id="origin_m" type="number" step="any"
+            /></label>
+          </div>
+          <label
+            ><input type="checkbox" id="repair" checked /> Create segmented
+            view</label
+          >
+        </section>
+        <button id="run">Run analysis ↗</button>
+        <details>
+          <summary>Input guide</summary>
+          <p>
+            Use trusted local recordings only. Up to 1 GiB per file. CSV headers
+            must be exactly <code>x_m,y_m,depth_m,ping</code>. East, north and
+            depth are in metres. Depth increases down. For Balanced, enter the
+            original grid spacing. Imaging data cannot supply a georeferenced
+            bottom by itself.
+          </p>
+        </details>
+        <p id="status" role="status">Loading synthetic example…</p>
+      </aside>
+      <article>
+        <div class="bar">
+          <h1 id="title">Survey</h1>
+          <a hidden id="save" download="sonar-integrity.zip">↓ Export ZIP</a>
+        </div>
+        <div id="scene">
+          <div id="map"></div>
+          <div id="controls">
+            <select id="layer" aria-label="Surface layer"></select
+            ><button id="reset">Reset view</button
+            ><button id="top">Plan view</button
+            ><select id="scale" aria-label="Vertical exaggeration">
+              <option value="1">1× Z</option>
+              <option value="3">3× Z</option>
+              <option value="6">6× Z</option>
+            </select>
+          </div>
+          <div id="legend"></div>
+          <output id="hover">Drag to orbit · Scroll to zoom</output>
+        </div>
+        <iframe
+          hidden
+          id="report"
+          title="Recording audit"
+          sandbox="allow-scripts"
+        ></iframe>
+        <footer id="numbers"></footer>
+      </article>
+    </main>
+    <script src="three.min.js"></script>
+    <script src="studio.js"></script>
+  </body>
+</html>

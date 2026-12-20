@@ -4,24 +4,32 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sonar-integrity"
-version = "0.5.0.dev0"
+version = "1.0.0rc1"
 description = "Exact first-return sensitivity and replay diagnostics for imaging sonar"
 requires-python = ">=3.11"
-dependencies = ["numpy>=1.26", "rosbags>=0.11,<0.12"]
+dependencies = ["numpy>=1.26", "rosbags>=0.11,<0.12", "scipy>=1.11", "pyproj>=3.6", "pyarrow>=15", "Pillow>=10", "h5py>=3.10"]
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE", "src/sonar_integrity/*-LICENSE.txt"]
+
+[project.urls]
+Repository = "https://github.com/bayrammgok/sonar-integrity"
 
 [project.optional-dependencies]
 audit = ["pyarrow>=15", "Pillow>=10", "h5py>=3.10"]
 dev = ["pytest", "ruff", "matplotlib>=3.8", "scipy>=1.11"]
 
 [tool.setuptools.package-data]
-sonar_integrity = ["audit.html"]
+sonar_integrity = ["*.html", "*.js", "*.css", "*-LICENSE.txt"]
 
 [project.scripts]
+sonar-studio = "sonar_integrity.studio:main"
 sonar-audit = "sonar_integrity.audit:main"
 sonar-clock = "sonar_integrity.clocks:main"
 sonar-integrity = "sonar_integrity.__main__:main"
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "tools"]
+
+[tool.ruff]
+extend-exclude = ["src/sonar_integrity/_cube.py"]
