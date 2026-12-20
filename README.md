@@ -10,6 +10,8 @@ This offline Python tool answers that question for each beam of a fixed first-re
 
 ## Audit a recording
 
+**[ROS 2 and MCAP quick start](docs/ros2.md)** · Audit a polar mono8 or 8UC1 Image topic in a rosbag2 directory, SQLite DB3 or ROS 2 MCAP file. Supply the range scale and row order from your instrument settings.
+
 **Bring your own sonar data** · [NumPy and HDF5 quick start, schema and independent trial](docs/arrays.md).
 Use your own decoder and export raw polar intensity arrays. No ROS installation is needed.
 

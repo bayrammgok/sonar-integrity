@@ -12,6 +12,8 @@ Open **demo-report/index.html** locally with JavaScript enabled. Use Locate to c
 
 ## Recordings
 
+See [ROS 2 and MCAP](ros2.md) for polar Image topics and [portable arrays](arrays.md) for NumPy and HDF5 exports.
+
 Always use a fresh output directory. Inputs are read-only. The audit never repairs clocks, changes gain or removes detections.
 
 ```sh
