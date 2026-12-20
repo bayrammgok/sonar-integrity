@@ -10,6 +10,7 @@ from importlib.resources import files
 from pathlib import Path
 
 from . import records
+from .arrays import recording
 from .inspection import inspect
 from .repair import DEFINITIONS, dfki_table, prepare
 
@@ -39,7 +40,7 @@ def digest(path):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description="Offline imaging sonar recording audit")
-    p.add_argument("kind", choices=["demo", "oculus", "sovis", "aris"])
+    p.add_argument("kind", choices=["demo", "oculus", "sovis", "aris", "arrays"])
     p.add_argument("input", type=Path, nargs="?")
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--order", choices=["near", "far"])
@@ -66,8 +67,8 @@ def main(argv=None):
         p.error("Repair requires a new output path")
     if (a.kind == "demo") != (a.input is None):
         p.error("Provide a recording except in demo mode")
-    if (a.kind == "oculus") != (a.order is not None):
-        p.error("--order is required only for oculus")
+    if (a.kind in ("oculus", "arrays")) != (a.order is not None):
+        p.error("--order is required only for oculus and arrays")
     if a.bearings and a.kind not in ("aris", "sovis"):
         p.error("Unexpected calibration file")
     if a.kind != "aris" and (a.first is not None or a.last is not None):
@@ -82,6 +83,8 @@ def main(argv=None):
             table = dfki_table(fingerprint, a.dfki_definitions)
         if a.kind == "demo":
             frames = records.demo()
+        elif a.kind == "arrays":
+            frames = recording(a.input, a.order)
         elif a.kind == "oculus":
             frames = records.oculus(a.input, a.order)
         elif a.kind == "aris":

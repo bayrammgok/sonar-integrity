@@ -12,7 +12,7 @@ readme = "README.md"
 license = "MIT"
 
 [project.optional-dependencies]
-audit = ["pyarrow>=15", "Pillow>=10"]
+audit = ["pyarrow>=15", "Pillow>=10", "h5py>=3.10"]
 dev = ["pytest", "ruff", "matplotlib>=3.8", "scipy>=1.11"]
 
 [tool.setuptools.package-data]

@@ -10,6 +10,9 @@ This offline Python tool answers that question for each beam of a fixed first-re
 
 ## Audit a recording
 
+**Bring your own sonar data** · [NumPy and HDF5 quick start, schema and independent trial](docs/arrays.md).
+Use your own decoder and export raw polar intensity arrays. No ROS installation is needed.
+
 Run the synthetic example in a fresh Python environment from this checkout:
 
 ```sh
