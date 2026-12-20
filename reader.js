@@ -1,0 +1,245 @@
+"use strict";
+self.window = self;
+importScripts("geographiclib-geodesic.min.js");
+const rad = Math.PI / 180;
+function check(test, message = "Invalid or unsupported Kongsberg datagram") {
+  if (!test) throw Error(message);
+}
+function parse(buffer, ext, h) {
+  check(
+    h >= 0.01 && h <= 10000,
+    "Choose a cell size between 0.01 and 10,000 m.",
+  );
+  const bytes = new Uint8Array(buffer),
+    v = new DataView(buffer);
+  const u = (i) => v.getUint16(i, true),
+    l = (i) => v.getUint32(i, true),
+    f = (i) => v.getFloat32(i, true);
+  let origin = null,
+    n = 0,
+    left = Infinity,
+    top = -Infinity;
+  const pts = new Float64Array(3 * Math.min(2000000, bytes.length));
+  function add(x, y, z) {
+    check(
+      Number.isFinite(x + y + z) &&
+        z > 0 &&
+        Math.max(Math.abs(x), Math.abs(y), z) <= 1e9,
+      "Expected finite coordinates and positive depth in metres.",
+    );
+    check(n < 2000000, "Split the line at two million detections.");
+    left = Math.min(left, x);
+    top = Math.max(top, y);
+    pts[n * 3] = x;
+    pts[n * 3 + 1] = y;
+    pts[n * 3 + 2] = z;
+    n++;
+  }
+  function project(lat, lon) {
+    check(
+      Math.abs(lat) <= 90 && Math.abs(lon) <= 180,
+      "Invalid navigation coordinates.",
+    );
+    origin ??= [lat, lon];
+    const { s12, azi1 } = geodesic.Geodesic.WGS84.Inverse(...origin, lat, lon);
+    return [s12 * Math.sin(azi1 * rad), s12 * Math.cos(azi1 * rad)];
+  }
+  if (ext === "csv") {
+    const text = new TextDecoder("utf-8", { fatal: true })
+      .decode(buffer)
+      .trim();
+    const lines = text.split(/\r?\n/);
+    check(
+      lines[0] === "x_m,y_m,depth_m,ping",
+      "CSV header must be x_m,y_m,depth_m,ping",
+    );
+    for (let i = 1; i < lines.length; i++) {
+      const fields = lines[i].split(",");
+      check(
+        fields.length === 4 &&
+          fields.every((s) =>
+            /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(s.trim()),
+          ),
+        "Invalid CSV row " + (i + 1),
+      );
+      const [x, y, z, p] = fields.map(Number);
+      check(
+        Number.isSafeInteger(p) && p >= 0,
+        "Invalid ping ID at row " + (i + 1),
+      );
+      add(x, y, z);
+    }
+  } else if (ext === "all") {
+    const nav = [],
+      frames = [];
+    let day;
+    for (let i = 0; i < bytes.length; ) {
+      const size = l(i),
+        p = i + 4,
+        end = p + size;
+      check(
+        size >= 16 &&
+          end <= bytes.length &&
+          bytes[p] === 2 &&
+          bytes[end - 3] === 3,
+        "Bad frame at byte " + i,
+      );
+      let sum = 0;
+      for (let a = p + 1; a < end - 3; a++) sum += bytes[a];
+      check(sum % 65536 === u(end - 2), "Checksum mismatch at byte " + i);
+      const kind = bytes[p + 1];
+      if (kind === 80 || kind === 88) {
+        day ??= l(p + 4);
+        check(l(p + 4) === day && size >= 27, "Use a single-day survey.");
+        if (kind === 80) {
+          const t = l(p + 8);
+          check(
+            !nav.length || t > nav.at(-1)[0],
+            "Position timestamps must increase.",
+          );
+          nav.push([
+            t,
+            v.getInt32(p + 16, true) / 2e7,
+            v.getInt32(p + 20, true) / 1e7,
+          ]);
+        } else {
+          check(size >= 39 && 36 + 20 * u(p + 24) <= size - 3);
+          frames.push(p);
+        }
+      }
+      i = end;
+    }
+    check(
+      nav.length >= 2 && frames.length,
+      "Requires P navigation and XYZ88 detections.",
+    );
+    project(nav[0][1], nav[0][2]);
+    for (const p of frames) {
+      const t = l(p + 8);
+      if (t < nav[0][0] || t > nav.at(-1)[0]) continue;
+      let a = 0,
+        b = nav.length - 1;
+      while (b - a > 1) {
+        const m = (a + b) >> 1;
+        if (nav[m][0] <= t) a = m;
+        else b = m;
+      }
+      const frac = (t - nav[a][0]) / (nav[b][0] - nav[a][0]);
+      const at = (i) => nav[a][i] + frac * (nav[b][i] - nav[a][i]);
+      const [x, y] = project(at(1), at(2)),
+        angle = (u(p + 16) * rad) / 100,
+        c = Math.cos(angle),
+        s = Math.sin(angle);
+      for (let j = 0; j < u(p + 24); j++) {
+        const q = p + 36 + j * 20,
+          d = f(q),
+          r = f(q + 4),
+          along = f(q + 8);
+        if (bytes[q + 16] < 128 && d > 0 && Number.isFinite(d + r + along))
+          add(x + along * s + r * c, y + along * c - r * s, d + f(p + 20));
+      }
+    }
+  } else {
+    for (let p = 0; p < bytes.length; ) {
+      const size = l(p),
+        end = p + size - 4;
+      check(size >= 24 && end + 4 <= bytes.length && l(end) === size);
+      if (l(p + 4) === 0x5a524d23) {
+        check(
+          [0, 2, 3].includes(bytes[p + 8]) &&
+            p + 36 <= end &&
+            u(p + 20) === 1 &&
+            u(p + 22) === 1,
+          "Expected unpartitioned MRZ v0, v2 or v3.",
+        );
+        const i = p + 24 + u(p + 24);
+        check(u(p + 24) >= 12 && i + 140 <= end && u(i) >= 140);
+        const lat = v.getFloat64(i + 124, true),
+          lon = v.getFloat64(i + 132, true);
+        if (!origin) project(lat, lon);
+        const rx = i + u(i) + u(i + 92) * u(i + 94);
+        check(rx + 32 <= end && u(rx) >= 32);
+        const count = u(rx + 2),
+          stride = u(rx + 6),
+          start = rx + u(rx) + u(rx + 28) * u(rx + 30);
+        check(stride >= 120 && start + count * stride <= end);
+        if (bytes[p + 8] === 3)
+          check(u(i) === 152 && u(rx) === 32 && stride === 120);
+        for (let j = 0; j < count; j++) {
+          const q = start + j * stride,
+            z = f(q + 96) - f(i + 108);
+          if (!bytes[q + 3] && bytes[q + 4] > 0 && z > 0 && Number.isFinite(z))
+            add(...project(lat + f(q + 88), lon + f(q + 92)), z);
+        }
+      }
+      p = end + 4;
+    }
+  }
+  check(n >= 3, "No usable survey. At least three valid detections required.");
+  let rows = 0,
+    cols = 0;
+  const row = (i) => Math.floor((top - pts[3 * i + 1]) / h),
+    col = (i) => Math.floor((pts[3 * i] - left) / h);
+  for (let i = 0; i < n; i++) {
+    rows = Math.max(rows, row(i) + 1);
+    cols = Math.max(cols, col(i) + 1);
+  }
+  check(
+    rows * cols <= 180000 && Math.max(rows, cols) <= 4096,
+    "Grid too large. Increase cell size or split the survey.",
+  );
+  const counts = new Uint32Array(rows * cols),
+    total = new Float64Array(counts.length);
+  for (let i = 0; i < n; i++) {
+    const k = row(i) * cols + col(i);
+    counts[k]++;
+    total[k] += pts[i * 3 + 2];
+  }
+  let minimum = Infinity,
+    maximum = -Infinity,
+    occupied = 0;
+  const depth_m = Array.from(total, (sum, k) => {
+    if (!counts[k]) return null;
+    const z = sum / counts[k];
+    minimum = Math.min(minimum, z);
+    maximum = Math.max(maximum, z);
+    occupied++;
+    return z;
+  });
+  return {
+    shape: [rows, cols],
+    cell_m: h,
+    x0: left + h / 2,
+    y0: top - h / 2,
+    minimum,
+    maximum,
+    points: n,
+    occupied,
+    origin_lat_lon: origin,
+    method: "mean",
+    depth_m,
+  };
+}
+onmessage = async ({ data: { file, h } }) => {
+  try {
+    const ext = file.name.split(".").pop().toLowerCase();
+    check(
+      ["all", "kmall", "csv"].includes(ext),
+      "Open an ALL, KMALL or CSV file.",
+    );
+    check(
+      file.size <= 128 * 1024 ** 2 &&
+        (ext !== "csv" || file.size <= 32 * 1024 ** 2),
+      "Limit 128 MiB binary / 32 MiB CSV. Split this recording.",
+    );
+    const buffer = await file.arrayBuffer();
+    const result = parse(buffer, ext, h);
+    const hash = await crypto.subtle.digest("SHA-256", buffer);
+    result.sha256 = Array.from(new Uint8Array(hash), (x) =>
+      x.toString(16).padStart(2, "0"),
+    ).join("");
+    postMessage(result);
+  } catch (e) {
+    postMessage({ error: e.message });
+  }
+};

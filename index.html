@@ -2,15 +2,17 @@
 <html lang="en">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <link rel="icon" href="data:," />
-    <title>Sonar Integrity · Explore a NOAA survey</title>
+  <meta name="referrer" content="no-referrer" />
   <meta
-    name="description"
-    content="Explore 78,133 real bottom detections in 3D and extract a depth profile from the NOAA FA2806 multibeam survey."
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
   />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:," /><title>
+    Sonar Integrity Studio · Multibeam explorer
+  </title>
+  <link rel="stylesheet" href="style.css?v=2" />
   <header>
-    <svg viewBox="0 0 48 38" width="38" aria-hidden="true">
+    <svg viewBox="0 0 48 38" width="36" aria-hidden="true">
       <path
         d="M3 8Q24 39 45 8M6 19Q24 43 42 19M12 31Q24 41 36 31"
         fill="none"
@@ -19,97 +21,163 @@
       />
       <circle cx="24" cy="9" r="5" fill="currentColor" />
     </svg>
-    <strong>Sonar Integrity</strong
-    ><span class="label">Studio / Field demo</span>
+    <strong>Sonar Integrity</strong><span class="label">STUDIO</span
+    ><span class="privacy">● &nbsp; Local processing</span>
     <a href="https://github.com/bayrammgok/sonar-integrity">GitHub ↗</a>
-    <a
-      class="primary"
-      href="https://github.com/bayrammgok/sonar-integrity#launch-studio"
-      >Get Studio ↗</a
-    >
+    <button id="guide">Field guide</button>
   </header>
   <main>
-    <section>
-      <div class="heading">
-        <div>
-          <small>NOAA &nbsp; / &nbsp; FA2806 &nbsp; · &nbsp; 23 MAY 2017</small>
-          <h1>Multibeam survey</h1>
-        </div>
-        <div class="controls">
-          <button id="orbit" aria-pressed="true">3D</button
-          ><button id="plan" aria-pressed="false">Plan</button
-          ><button id="reset">Reset ↺</button>
-        </div>
-      </div>
-      <div
-        id="map"
-        tabindex="0"
-        aria-label="Depth surface. Drag or use arrow keys to rotate. Use plus and minus to zoom. Select a sounding to inspect its grid cell."
-      ></div>
-      <div id="tip" hidden></div>
-      <div id="loading" role="status">Loading survey…</div>
-      <div class="zoom">
-        <button aria-label="Zoom in" id="plus">+</button
-        ><button aria-label="Zoom out" id="minus">−</button>
-      </div>
-      <div class="base">
-        <div class="legend">
-          <small>DEPTH · M</small>
-          <div class="ramp"></div>
-          <div>73.25 <span>93.28</span></div>
-        </div>
-        <span id="help"
-          >Drag to orbit &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Click to
-          sample</span
-        >
-      </div>
-    </section>
     <aside>
-      <small>01 &nbsp; / &nbsp; SURFACE</small>
-      <div class="stats">
-        <div><b>78,133</b>Soundings</div>
-        <div><b>2 m</b>Cell mean</div>
-        <div><b>12,920</b>Filled cells</div>
+      <div class="source">
+        <small>DATA SOURCE</small
+        ><button class="link" id="sample">Load example</button>
       </div>
+      <button id="open">
+        <svg
+          width="26"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        >
+          <path d="M3 15v5h18v-5M12 16V3M6 9l6-6 6 6" /></svg
+        >Open sonar file<span>Drop .all, .kmall or .csv here</span>
+      </button>
+      <input type="file" id="file" accept=".all,.kmall,.csv" hidden />
       <label
-        >Vertical scale
-        <select id="scale">
+        >Cell size (m)<input
+          id="cell"
+          type="number"
+          min=".01"
+          max="10000"
+          step="any"
+          value="2"
+      /></label>
+      <button id="rerun" hidden>Rebuild grid</button>
+      <p id="message" role="status">Files stay on this device.</p>
+      <hr />
+      <small>SURVEY OVERVIEW</small>
+      <h2 id="name">FA2806.all</h2>
+      <div id="origin">NOAA Kluster · Example</div>
+      <dl>
+        <dt>Soundings</dt>
+        <dd id="count"></dd>
+        <dt>Occupied cells</dt>
+        <dd id="occupied"></dd>
+        <dt>Grid spacing</dt>
+        <dd id="spacing"></dd>
+        <dt>Depth range</dt>
+        <dd id="range"></dd>
+      </dl>
+      <div class="ramp"></div>
+      <div class="ticks"><span id="low"></span><span id="high"></span></div>
+      <hr />
+      <small>DISPLAY</small>
+      <label
+        >Vertical scale<select id="scale">
           <option value="1">1× true</option>
           <option value="3">3×</option>
           <option value="6" selected>6×</option>
           <option value="10">10×</option>
         </select></label
       >
-      <hr />
-      <small>02 &nbsp; / &nbsp; EAST–WEST SECTION</small>
-      <h2 id="readout">Depth profile</h2>
-      <canvas
-        id="chart"
-        width="600"
-        height="300"
-        aria-label="Depth in metres, positive down, along selected row"
-      ></canvas>
-      <label for="row">Northing <output id="north"></output></label>
-      <input type="range" id="row" min="0" max="210" value="185" />
+      <label
+        >Geometry<select id="mode">
+          <option value="solid">Surface</option>
+          <option value="point">Cells</option>
+        </select></label
+      >
+      <button id="export">↓ &nbsp; Export grid JSON</button>
       <p>
-        Move the line across the survey. Gaps mark cells without detections.
+        Research preview · No tide or datum correction. Do not use for
+        navigation.
       </p>
-      <button id="download">↓ &nbsp; Download section CSV</button>
-      <hr />
-      <small>03 &nbsp; / &nbsp; DATA NOTES</small>
-      <p>
-        Precomputed from
-        <a
-          href="https://github.com/noaa-ocs-hydrography/kluster/blob/b6667cbc5ed8a565528130dee41c9fcbe1d2117a/tests/resources/0009_20170523_181119_FA2806.all"
-          >NOAA Kluster ↗</a
-        >
-        with Studio 1.0.0. Local coordinates in metres. No tide or datum
-        correction. Research preview only. Do not use for navigation.
-      </p>
-      <a href="survey.json" download>Grid & metadata ↓</a> &nbsp; · &nbsp;
-      <a href="Three-LICENSE.txt">Three.js</a>
     </aside>
+    <article>
+      <section>
+        <div class="heading">
+          <div>
+            <small id="tag">BATHYMETRY</small>
+            <h1>Seafloor explorer</h1>
+          </div>
+          <div class="controls">
+            <button id="orbit" aria-pressed="true">3D</button
+            ><button id="plan" aria-pressed="false">Plan</button
+            ><button id="reset">Reset ↺</button>
+          </div>
+        </div>
+        <div
+          id="map"
+          tabindex="0"
+          aria-label="Depth surface. Drag or use arrow keys to rotate. Use plus and minus to zoom. Select a sounding to inspect its grid cell."
+        ></div>
+        <div id="tip" hidden></div>
+        <div id="loading" role="status">Loading survey…</div>
+        <div class="zoom">
+          <button aria-label="Zoom in" id="plus">+</button
+          ><button aria-label="Zoom out" id="minus">−</button>
+        </div>
+        <div class="base">
+          <span id="bar"></span
+          ><span id="help"
+            >Drag to orbit &nbsp; / &nbsp; Scroll to zoom &nbsp; / &nbsp; Select
+            a cell</span
+          >
+        </div>
+      </section>
+      <footer>
+        <div>
+          <small>EAST–WEST SECTION</small>
+          <h2 id="readout">Depth profile</h2>
+          <label for="row">Northing <output id="north"></output></label>
+          <input type="range" id="row" min="0" max="210" value="185" />
+          <button id="download">↓ &nbsp; Section CSV</button>
+        </div>
+        <canvas
+          id="chart"
+          width="1200"
+          height="300"
+          aria-label="Depth in metres, positive down"
+        ></canvas>
+      </footer>
+    </article>
   </main>
+  <dialog id="info">
+    <form method="dialog"><button>Close ×</button></form>
+    <h2>Field guide</h2>
+    <p>
+      Set the grid spacing, then open a single survey line. Use larger cells for
+      wider areas. Each occupied cell shows the mean of its detections. Switch
+      to Cells to see isolated observations. Click a cell to inspect its
+      east–west section, or move the northing slider. Empty cells are omitted
+      from CSV.
+    </p>
+    <p>
+      ALL requires increasing P navigation and XYZ88 on one day. Pings outside
+      the navigation interval are skipped. KMALL requires unpartitioned MRZ 0, 2
+      or 3. Coordinates are east and north from the first position using WGS84.
+      CSV requires local metres, positive depth and integer ping IDs.
+    </p>
+    <pre>
+x_m,y_m,depth_m,ping
+0,0,12.1,0
+2,0,12.2,0
+0,2,12.3,1
+2,2,12.5,1</pre
+    >
+    <p>
+      128 MiB binary or 32 MiB CSV. Up to 2 million detections, 180,000 cells
+      and 4,096 per axis. Use trusted files. Exports can contain location data.
+      This viewer does not convert imaging sonar intensity to depth.
+    </p>
+    <a
+      href="https://github.com/noaa-ocs-hydrography/kluster/blob/b6667cbc5ed8a565528130dee41c9fcbe1d2117a/tests/resources/0009_20170523_181119_FA2806.all"
+      >NOAA sample</a
+    >
+    · <a href="Three-LICENSE.txt">Three.js</a> ·
+    <a href="GeographicLib-LICENSE.txt">GeographicLib</a>
+  </dialog>
   <script src="three.min.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
+  <script src="open.js"></script>
 </html>
