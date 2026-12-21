@@ -91,6 +91,10 @@ function start(data) {
   $("mode").disabled = !faces.length;
   if (!faces.length) $("mode").value = "point";
   $("mode").onchange = () => draw();
+  mesh.material.polygonOffset = true;
+  mesh.material.polygonOffsetFactor = 1;
+  mesh.material.polygonOffsetUnits = 1;
+  const extra = overlay(scene, geo, cloudGeo, vertices, faces, data, mid, draw);
   const light = new THREE.DirectionalLight(0xffffff, 2.1);
   light.position.set(-1, 0.65, -0.5);
   scene.add(light, new THREE.AmbientLight(0xffffff, 1.95));
@@ -149,6 +153,7 @@ function start(data) {
     cloud.scale.copy(mesh.scale);
     cloud.visible = $("mode").value === "point";
     mesh.visible = !cloud.visible;
+    extra.scale(mesh.scale.y);
     line.scale.y = mesh.scale.y;
     dot.visible = pick != null;
     if (dot.visible)
@@ -282,6 +287,7 @@ function start(data) {
   $("reset").onclick = () => {
     $("scale").value = initialScale;
     $("row").value = initialRow;
+    extra.clear();
     view(false);
     section();
   };
@@ -333,7 +339,12 @@ function start(data) {
     $("tip").hidden = false;
     $("tip").style.left = Math.min(x + 12, r.width - 105) + "px";
     $("tip").style.top = y + "px";
-    $("tip").textContent = d[k].toFixed(2) + " m";
+    $("tip").textContent =
+      d[k].toFixed(2) +
+      " m" +
+      ($("color").value === "depth_m"
+        ? ""
+        : " · " + data[$("color").value][k].toFixed(3) + " m");
     return k;
   }
   map.onpointerdown = (e) => {
@@ -357,6 +368,7 @@ function start(data) {
       const k = hit(e);
       if (k != null) {
         $("row").value = rows - 1 - Math.floor(k / cols);
+        extra.select(k);
         section(k);
       }
     }

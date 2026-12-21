@@ -19,6 +19,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("files", type=Path, nargs="+")
     parser.add_argument("--cell", type=float, default=2)
+    parser.add_argument("--adaptive", action="store_true")
     args = parser.parse_args()
     demo = Path(__file__).resolve().parents[1] / "demo"
     handler = partial(SimpleHTTPRequestHandler, directory=str(demo))
@@ -37,16 +38,21 @@ def main():
         for path in args.files:
             with tempfile.TemporaryDirectory() as folder:
                 out = Path(folder) / "out"
-                ref, _ = reconstruct(path, out, args.cell, "mean")
+                method = "local" if args.adaptive else "mean"
+                ref, _ = reconstruct(path, out, args.cell, method)
+                if args.adaptive and page.input_value("#estimator") != method:
+                    page.select_option("#estimator", method)
+                    page.wait_for_selector("#color:enabled")
                 page.fill("#cell", str(args.cell))
                 page.set_input_files("#file", path)
-                page.get_by_text("Processing locally").wait_for(state="hidden")
+                page.wait_for_selector("#abort", state="hidden")
                 assert not page.locator("#message.error").count(), page.inner_text(
                     "#message"
                 )
                 with page.expect_download() as download:
                     page.click("#export")
                 grid = json.loads(download.value.path().read_text())
+                assert grid["method"] == method
                 assert list(ref["shape"]) == grid["shape"]
                 for key in ("points", "occupied", "cell_m"):
                     assert ref[key] == grid[key], key
@@ -55,13 +61,13 @@ def main():
                 with np.load(out / "grids.npz") as layers:
                     actual = np.asarray(grid["depth_m"], float).reshape(grid["shape"])
                     np.testing.assert_allclose(
-                        actual, layers["mean"], atol=1e-6, rtol=0
+                        actual, layers[method], atol=1e-6, rtol=0
                     )
                     print(
                         path.name,
                         grid["points"],
                         "max difference (m)",
-                        np.nanmax(abs(actual - layers["mean"])),
+                        np.nanmax(abs(actual - layers[method])),
                     )
         assert not errors, errors
         browser.close()

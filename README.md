@@ -7,11 +7,15 @@
 
 **Inspect a sonar recording before you trust the map.** Find gaps in ping timing, see which first returns are sensitive to noise, or turn multibeam bottom detections into a 3D surface. Studio runs on your computer and keeps survey files local.
 
-**[Open your multibeam file in the browser ↗](https://bayrammgok.github.io/sonar-integrity/)** · [Launch Studio](#launch-studio) · [Supported inputs](#bring-a-recording) · [Python example](#measure-first-return-sensitivity) · [Validation](docs/validation.md) · [Releases](https://github.com/bayrammgok/sonar-integrity/releases)
+**[Explore bathymetry ↗](https://bayrammgok.github.io/sonar-integrity/)** · **[Audit imaging sonar ↗](https://bayrammgok.github.io/sonar-integrity/imaging.html)** · [Launch Studio](#launch-studio) · [Supported inputs](#bring-a-recording) · [Python example](#measure-first-return-sensitivity) · [Validation](docs/validation.md) · [Releases](https://github.com/bayrammgok/sonar-integrity/releases)
 
 ![Studio showing a synthetic seabed ridge with a depth scale, survey controls and grid statistics](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/v1.0.0/docs/studio.png)
 
 *Built-in ridge example · 13,824 synthetic soundings · 2 m cells · 3× vertical exaggeration for display.*
+
+## Browser workspace
+
+Choose **Adaptive local** on the NOAA example to inspect the residual scale and model spread. Turn on contours or select **Measure** and pick two cells. For imaging sonar, try the built-in audit or open a compatible NPZ, HDF5 or SOVIS Parquet recording. Review flagged pings and export separate segments without modifying the source. Advanced tools download Python dependencies from jsDelivr. [Limits, data handling and checks](docs/browser.md).
 
 ## Launch Studio
 

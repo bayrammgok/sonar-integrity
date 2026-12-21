@@ -10,7 +10,7 @@
   <link rel="icon" href="data:," /><title>
     Sonar Integrity Studio · Multibeam explorer
   </title>
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=3" />
   <header>
     <svg viewBox="0 0 48 38" width="36" aria-hidden="true">
       <path
@@ -23,7 +23,7 @@
     </svg>
     <strong>Sonar Integrity</strong><span class="label">STUDIO</span
     ><span class="privacy">● &nbsp; Local processing</span>
-    <a href="https://github.com/bayrammgok/sonar-integrity">GitHub ↗</a>
+    <a class="switch" href="imaging.html">Imaging audit ↗</a>
     <button id="guide">Field guide</button>
   </header>
   <main>
@@ -53,6 +53,13 @@
           step="any"
           value="2"
       /></label>
+      <label
+        >Estimator<select id="estimator">
+          <option value="mean">Cell mean</option>
+          <option value="local">Adaptive local</option>
+        </select></label
+      >
+      <button id="abort" hidden>Cancel analysis</button>
       <button id="rerun" hidden>Rebuild grid</button>
       <p id="message" role="status">Files stay on this device.</p>
       <hr />
@@ -69,6 +76,14 @@
         <dt>Depth range</dt>
         <dd id="range"></dd>
       </dl>
+      <label
+        >Colour<select id="color">
+          <option value="depth_m">Depth</option>
+          <option value="residual_m">Residual scale</option>
+          <option value="spread_m">Model spread</option>
+        </select></label
+      >
+      <div id="meaning"></div>
       <div class="ramp"></div>
       <div class="ticks"><span id="low"></span><span id="high"></span></div>
       <hr />
@@ -87,6 +102,11 @@
           <option value="point">Cells</option>
         </select></label
       >
+      <label
+        ><span><input type="checkbox" id="lines" /> Contours (m)</span
+        ><input id="interval" min="0.001" type="number" step="any" value="1"
+      /></label>
+      <div id="contourMessage"></div>
       <button id="export">↓ &nbsp; Export grid JSON</button>
       <p>
         Research preview · No tide or datum correction. Do not use for
@@ -103,6 +123,7 @@
           <div class="controls">
             <button id="orbit" aria-pressed="true">3D</button
             ><button id="plan" aria-pressed="false">Plan</button
+            ><button id="measure" aria-pressed="false">Measure</button
             ><button id="reset">Reset ↺</button>
           </div>
         </div>
@@ -111,6 +132,7 @@
           tabindex="0"
           aria-label="Depth surface. Drag or use arrow keys to rotate. Use plus and minus to zoom. Select a sounding to inspect its grid cell."
         ></div>
+        <output id="distance"></output>
         <div id="tip" hidden></div>
         <div id="loading" role="status">Loading survey…</div>
         <div class="zoom">
@@ -146,6 +168,19 @@
     <form method="dialog"><button>Close ×</button></form>
     <h2>Field guide</h2>
     <p>
+      Adaptive local uses four robust fits and ping-group validation. Example: a
+      precomputed 5 m NOAA grid. Own file: 250,000 soundings, 16,000 cells and
+      1,500 soundings per cell. Unsupported cells remain empty. For single-fan
+      surveys with sequential ping IDs. Residual scale and model spread are
+      diagnostics, not total uncertainty.
+    </p>
+    <p>
+      Measure uses cell centres and true depths regardless of display
+      exaggeration. Positive depth change goes down. Contours interpolate
+      displayed triangles. Advanced processing loads Pyodide from jsDelivr; use
+      a trusted network and trusted files.
+    </p>
+    <p>
       Set the grid spacing, then open a single survey line. Use larger cells for
       wider areas. Each occupied cell shows the mean of its detections. Switch
       to Cells to see isolated observations. Click a cell to inspect its
@@ -178,6 +213,7 @@ x_m,y_m,depth_m,ping
     <a href="GeographicLib-LICENSE.txt">GeographicLib</a>
   </dialog>
   <script src="three.min.js"></script>
-  <script src="app.js?v=2"></script>
-  <script src="open.js"></script>
+  <script src="layers.js"></script>
+  <script src="app.js?v=3"></script>
+  <script src="open.js?v=3"></script>
 </html>

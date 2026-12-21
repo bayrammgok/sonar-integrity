@@ -1,11 +1,13 @@
 "use strict";
 self.window = self;
 importScripts("geographiclib-geodesic.min.js");
+delete self.window;
+importScripts("runtime.js");
 const rad = Math.PI / 180;
 function check(test, message = "Invalid or unsupported Kongsberg datagram") {
   if (!test) throw Error(message);
 }
-function parse(buffer, ext, h) {
+function parse(buffer, ext, h, adaptive) {
   check(
     h >= 0.01 && h <= 10000,
     "Choose a cell size between 0.01 and 10,000 m.",
@@ -20,7 +22,16 @@ function parse(buffer, ext, h) {
     left = Infinity,
     top = -Infinity;
   const pts = new Float64Array(3 * Math.min(2000000, bytes.length));
+  let group = -1;
+  const groups = adaptive ? new Float64Array(250000) : null;
   function add(x, y, z) {
+    if (adaptive) {
+      check(
+        n < 250000,
+        "Adaptive mode supports up to 250,000 soundings. Split the line.",
+      );
+      groups[n] = group;
+    }
     check(
       Number.isFinite(x + y + z) &&
         z > 0 &&
@@ -67,6 +78,7 @@ function parse(buffer, ext, h) {
         Number.isSafeInteger(p) && p >= 0,
         "Invalid ping ID at row " + (i + 1),
       );
+      group = p;
       add(x, y, z);
     }
   } else if (ext === "all") {
@@ -117,6 +129,7 @@ function parse(buffer, ext, h) {
     for (const p of frames) {
       const t = l(p + 8);
       if (t < nav[0][0] || t > nav.at(-1)[0]) continue;
+      group++;
       let a = 0,
         b = nav.length - 1;
       while (b - a > 1) {
@@ -145,6 +158,7 @@ function parse(buffer, ext, h) {
         end = p + size - 4;
       check(size >= 24 && end + 4 <= bytes.length && l(end) === size);
       if (l(p + 4) === 0x5a524d23) {
+        group++;
         check(
           [0, 2, 3].includes(bytes[p + 8]) &&
             p + 36 <= end &&
@@ -198,6 +212,18 @@ function parse(buffer, ext, h) {
   let minimum = Infinity,
     maximum = -Infinity,
     occupied = 0;
+  let cloud;
+  if (adaptive) {
+    check(
+      counts.length <= 16000 && counts.every((c) => c <= 1500),
+      "Adaptive limits: 16,000 cells and 1,500 detections per cell. Adjust spacing or crop.",
+    );
+    cloud = new Float64Array(n * 4);
+    for (let i = 0; i < n; i++) {
+      cloud.set(pts.subarray(3 * i, 3 * i + 3), 4 * i);
+      cloud[4 * i + 3] = groups[i];
+    }
+  }
   const depth_m = Array.from(total, (sum, k) => {
     if (!counts[k]) return null;
     const z = sum / counts[k];
@@ -218,9 +244,10 @@ function parse(buffer, ext, h) {
     origin_lat_lon: origin,
     method: "mean",
     depth_m,
+    cloud,
   };
 }
-onmessage = async ({ data: { file, h } }) => {
+onmessage = async ({ data: { file, h, adaptive } }) => {
   try {
     const ext = file.name.split(".").pop().toLowerCase();
     check(
@@ -233,13 +260,31 @@ onmessage = async ({ data: { file, h } }) => {
       "Limit 128 MiB binary / 32 MiB CSV. Split this recording.",
     );
     const buffer = await file.arrayBuffer();
-    const result = parse(buffer, ext, h);
-    const hash = await crypto.subtle.digest("SHA-256", buffer);
-    result.sha256 = Array.from(new Uint8Array(hash), (x) =>
-      x.toString(16).padStart(2, "0"),
-    ).join("");
+    const result = parse(buffer, ext, h, adaptive);
+    result.sha256 = await sha(buffer);
+    const cloud = result.cloud;
+    delete result.cloud;
+    if (adaptive) {
+      const [depth, noise, weight, spread] = await compute(
+        ["scipy"],
+        { spacing: h, nr: result.shape[0], nc: result.shape[1] },
+        "points.bin",
+        new Uint8Array(cloud.buffer),
+        "adapt",
+      );
+      result.mean_m = result.depth_m;
+      result.depth_m = depth;
+      result.residual_m = noise;
+      result.spread_m = spread;
+      result.quadratic_weight = weight;
+      const valid = depth.filter((z) => z != null);
+      result.minimum = Math.min(...valid);
+      result.maximum = Math.max(...valid);
+      result.occupied = valid.length;
+      result.method = "local";
+    }
     postMessage(result);
   } catch (e) {
-    postMessage({ error: e.message });
+    fail(e);
   }
 };
