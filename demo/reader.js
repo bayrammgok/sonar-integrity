@@ -109,6 +109,11 @@ function parse(buffer, ext, h, adaptive) {
             !nav.length || t > nav.at(-1)[0],
             "Position timestamps must increase.",
           );
+          check(
+            Math.abs(v.getInt32(p + 16, true)) <= 1800000000 &&
+              Math.abs(v.getInt32(p + 20, true)) <= 1800000000,
+            "Invalid navigation coordinates.",
+          );
           nav.push([
             t,
             v.getInt32(p + 16, true) / 2e7,
@@ -139,7 +144,14 @@ function parse(buffer, ext, h, adaptive) {
       }
       const frac = (t - nav[a][0]) / (nav[b][0] - nav[a][0]);
       const at = (i) => nav[a][i] + frac * (nav[b][i] - nav[a][i]);
-      const [x, y] = project(at(1), at(2)),
+      // Interpolate longitude along the shorter arc and wrap for WGS84.
+      const delta = nav[b][2] - nav[a][2];
+      let longitude = at(2);
+      if (Math.abs(delta) > 180) {
+        longitude -= Math.sign(delta) * frac * 360;
+        if (Math.abs(longitude) > 180) longitude -= Math.sign(longitude) * 360;
+      }
+      const [x, y] = project(at(1), longitude),
         angle = (u(p + 16) * rad) / 100,
         c = Math.cos(angle),
         s = Math.sin(angle);
@@ -170,6 +182,7 @@ function parse(buffer, ext, h, adaptive) {
         check(u(p + 24) >= 12 && i + 140 <= end && u(i) >= 140);
         const lat = v.getFloat64(i + 124, true),
           lon = v.getFloat64(i + 132, true);
+        check(Math.abs(lat) <= 90 && Math.abs(lon) <= 180, "Invalid MRZ position.");
         if (!origin) project(lat, lon);
         const rx = i + u(i) + u(i + 92) * u(i + 94);
         check(rx + 32 <= end && u(rx) >= 32);
@@ -182,8 +195,11 @@ function parse(buffer, ext, h, adaptive) {
         for (let j = 0; j < count; j++) {
           const q = start + j * stride,
             z = f(q + 96) - f(i + 108);
-          if (!bytes[q + 3] && bytes[q + 4] > 0 && z > 0 && Number.isFinite(z))
-            add(...project(lat + f(q + 88), lon + f(q + 92)), z);
+          if (!bytes[q + 3] && bytes[q + 4] > 0 && z > 0 && Number.isFinite(z)) {
+            // MRZ offsets can put a sounding across the date line.
+            const x = lon + f(q + 92);
+            add(...project(lat + f(q + 88), Math.abs(x) > 180 ? x - Math.sign(x) * 360 : x), z);
+          }
         }
       }
       p = end + 4;

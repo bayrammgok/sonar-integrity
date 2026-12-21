@@ -90,6 +90,9 @@ def read_bag(path):
             if c.msgtype.endswith(("/OculusPing", "/Imu", "/DVL_cxf"))
             or c.topic == "/dvl/json_data"
         ]
+        # An empty rosbags filter would iterate every connection.
+        if not topics:
+            raise ValueError("No supported sensor streams")
         for c, receipt, raw in reader.messages(connections=topics):
             msg = reader.deserialize(raw, c.msgtype)
             if c.topic == "/dvl/json_data":

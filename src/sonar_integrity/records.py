@@ -150,7 +150,7 @@ def aris(path, table, first, last, hashes=None):
 
 def read_table(path, kind):
     with path.open(encoding="utf-8-sig") as f:
-        header = next(csv.reader(f))
+        header = next(csv.reader(f), None)
     expected = (
         ["beam", "mode1_deg", "mode2_deg"]
         if kind == "sovis"
