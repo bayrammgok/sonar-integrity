@@ -243,3 +243,5 @@ function display(report) {
     ),
   );
 }
+
+for (const id of ["example", "open", "run"]) $(id).disabled = false;
