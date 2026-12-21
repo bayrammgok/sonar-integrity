@@ -2,6 +2,7 @@
 
 [![Tests](https://github.com/bayrammgok/sonar-integrity/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/bayrammgok/sonar-integrity/actions/workflows/tests.yml)
 [![PyPI](https://img.shields.io/pypi/v/sonar-integrity?color=09776e)](https://pypi.org/project/sonar-integrity/)
+[![DOI for Sonar Integrity 1.0.0](https://zenodo.org/badge/DOI/10.5281/zenodo.25484406.svg)](https://doi.org/10.5281/zenodo.25484406)
 [![Python 3.11–3.13 tested](https://img.shields.io/badge/tested_Python-3.11–3.13-335673)](https://github.com/bayrammgok/sonar-integrity/actions/workflows/tests.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-475569)](LICENSE)
 
@@ -100,7 +101,7 @@ The first three samples have median 45. Lowering 45 by five counts still meets t
 
 ## Citing Sonar Integrity
 
-Gök, B. (2026). *Sonar Integrity* (Version 1.0.0) [Computer software]. [GitHub release](https://github.com/bayrammgok/sonar-integrity/releases/tag/v1.0.0).
+Gök, B. (2026). *Sonar Integrity* (Version 1.0.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25484406](https://doi.org/10.5281/zenodo.25484406)
 
 Use [CITATION.cff](CITATION.cff) for the stable package. If you used the browser workspace or a source checkout, record its exact revision separately. The [research guide](docs/research.md) includes BibTeX, dataset provenance, input checksums and a reproducible validation workflow.
 
