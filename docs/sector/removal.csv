@@ -1,0 +1,4 @@
+track,edges,rank_deficient,median_dropped,selected_fail,random_fail,paired,selected_median_m_equiv,random_median_m_equiv,selected_larger,ties
+line,236,0,22.0,0,0,236,0.0010747365781431,0.0005324116623241304,172,0
+L-shape,339,0,25.0,0,0,339,0.0012237489813543825,0.000654524871084221,257,0
+circle,781,0,24.0,0,0,781,0.0018290636108613562,0.0008024378762016922,609,0
