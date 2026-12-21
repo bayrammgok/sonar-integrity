@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: >-
+  Cite this release if you used Sonar Integrity 1.0.0. For the browser
+  workspace or unreleased changes, also record the exact source revision
+  and access date as described in docs/research.md. Cite data separately.
+type: software
+title: Sonar Integrity
+authors:
+  - family-names: Gök
+    given-names: Bayram
+version: "1.0.0"
+date-released: "2026-12-20"
+commit: dfdd575f2afb2921531e3066a73d854b67b966c6
+repository-code: https://github.com/bayrammgok/sonar-integrity
+url: https://github.com/bayrammgok/sonar-integrity/releases/tag/v1.0.0
+license: MIT
+abstract: >-
+  Sonar Integrity is research software for inspecting imaging sonar recordings,
+  testing first-return sensitivity, segmenting replay data and exploring
+  gridded bathymetry from multibeam bottom detections. It preserves source
+  recordings and reports diagnostics for interpretation alongside survey
+  metadata and independent references.
+keywords:
+  - imaging sonar
+  - multibeam bathymetry
+  - underwater robotics
+  - data quality
+  - reproducibility

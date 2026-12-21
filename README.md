@@ -98,6 +98,12 @@ The first three samples have median 45. Lowering 45 by five counts still meets t
 | Does filtering improve navigation? | At stride five, position RMSE fell on one track and rose on two. Gyro conditioning helped, but the extra benefit of reliability weighting varied. | [Navigation](docs/navigation.md) · [Fusion](docs/fusion.md) · [Rotation](docs/search.md) · [Transfer](docs/transfer.md) |
 | Which surface model wins? | The local plane had the lowest RMSE at Monroe Lake B and BathyCube at Monroe City Lake. Neither comparison establishes absolute depth accuracy. | [Shared QA points and limitations](docs/validation.md) |
 
+## Citing Sonar Integrity
+
+Gök, B. (2026). *Sonar Integrity* (Version 1.0.0) [Computer software]. [GitHub release](https://github.com/bayrammgok/sonar-integrity/releases/tag/v1.0.0).
+
+Use [CITATION.cff](CITATION.cff) for the stable package. If you used the browser workspace or a source checkout, record its exact revision separately. The [research guide](docs/research.md) includes BibTeX, dataset provenance, input checksums and a reproducible validation workflow.
+
 ## Development
 
 From a source checkout in a fresh virtual environment:
