@@ -35,9 +35,9 @@
     <aside>
       <div class="source">
         <small>IMAGING SONAR</small
-        ><button class="link" id="example">Try example</button>
+        ><button class="link" id="example" disabled>Try example</button>
       </div>
-      <button id="open">
+      <button id="open" disabled>
         Open recording<span>NPZ · HDF5 · SOVIS Parquet</span>
       </button>
       <input id="file" type="file" hidden accept=".npz,.h5,.hdf5,.parquet" />
@@ -55,7 +55,7 @@
       <label
         >Threshold B<input type="number" id="alt" value="80" min="1" max="255"
       /></label>
-      <button id="run">Run audit</button>
+      <button id="run" disabled>Run audit</button>
       <button hidden id="stop">Cancel</button>
       <p role="status" id="status">
         Run the built-in example or choose a local file.
@@ -133,5 +133,5 @@
       </div>
     </div>
   </main>
-  <script src="imaging.js"></script>
+  <script src="imaging.js?v=4"></script>
 </html>
