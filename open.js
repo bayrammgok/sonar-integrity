@@ -67,7 +67,7 @@ function openFile(file) {
     return status("Cell size must be 0.01–10,000 m.", true);
   $("abort").hidden = false;
   status("Processing locally…");
-  const current = (worker = new Worker("reader.js?v=3"));
+  const current = (worker = new Worker("reader.js?v=5"));
   worker.onmessage = ({ data }) => {
     if (current !== worker) return;
     if (data.progress) return status(data.progress);
