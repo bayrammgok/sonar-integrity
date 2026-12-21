@@ -494,3 +494,157 @@ dialog button {
     bottom: 16px;
   }
 }
+.switch {
+  color: var(--accent);
+  font-weight: 600;
+}
+#meaning,
+#contourMessage {
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 6px;
+}
+#abort,
+#run,
+#stop {
+  width: 100%;
+  margin-top: 16px;
+}
+#run {
+  background: #113949;
+  color: white;
+}
+#status.error,
+#flags {
+  color: #bf5311;
+  overflow-wrap: anywhere;
+}
+#distance:not(:empty) {
+  position: absolute;
+  top: 105px;
+  right: 4%;
+  background: #09141ce8;
+  padding: 10px;
+  color: #ffd595;
+  pointer-events: none;
+}
+#work {
+  padding: 4% 6%;
+  min-width: 0;
+  background: linear-gradient(150deg, #122938, #08131d);
+}
+#work p,
+#intro,
+#numbers {
+  color: #a9bfce;
+  line-height: 1.6;
+}
+#intro {
+  max-width: 52ch;
+  margin-top: 22px;
+  font-size: 18px;
+}
+#numbers,
+.pair {
+  display: grid;
+  gap: 20px;
+  margin: 20px 0;
+}
+#numbers {
+  grid-template-columns: repeat(4, 1fr);
+  border-block: 1px solid #2d4554;
+  padding: 15px 0;
+  font-size: 12px;
+}
+#numbers b {
+  display: block;
+  font-size: 24px;
+  color: white;
+  font-weight: 500;
+}
+#timeline,
+#frame {
+  display: block;
+  width: 100%;
+  background: #07121c;
+}
+#timeline {
+  cursor: crosshair;
+  margin-top: 12px;
+}
+#cursor {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.pair {
+  grid-template-columns: 1fr 1fr;
+  gap: 34px;
+  align-items: center;
+}
+#frame {
+  height: 220px;
+  image-rendering: pixelated;
+}
+#frame[hidden] {
+  display: none;
+}
+#flags {
+  color: #ffbe6b;
+}
+#details dd {
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+#details {
+  grid-template-columns: 2fr 3fr;
+}
+#fileName {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 801px) {
+  aside {
+    max-height: max(675px, calc(100dvh - 64px));
+    overflow: auto;
+  }
+  #audit aside {
+    max-height: none;
+  }
+}
+@media (max-width: 800px) {
+  aside > label:nth-of-type(2),
+  #abort {
+    order: 1;
+  }
+  #abort,
+  #run,
+  #stop {
+    width: calc(100% - 32px);
+  }
+  #audit aside > * {
+    order: 1;
+  }
+  #audit aside > p:not(#status) {
+    order: 4;
+  }
+  #work {
+    order: 2;
+  }
+  #numbers {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pair {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  #distance:not(:empty) {
+    top: 125px;
+    font-size: 10px;
+  }
+  #guide {
+    padding: 6px;
+    font-size: 11px;
+  }
+  .switch {
+    font-size: 11px;
+  }
+}

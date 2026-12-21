@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
+  />
+  <title>Sonar Integrity · Imaging audit</title>
+  <link rel="stylesheet" href="style.css?v=3" /><link
+    rel="icon"
+    href="data:,"
+  />
+  <header>
+    <svg viewBox="0 0 48 38" width="36" aria-hidden="true">
+      <path
+        d="M3 8Q24 39 45 8M6 19Q24 43 42 19M12 31Q24 41 36 31"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="3"
+      />
+      <circle cx="24" cy="9" r="5" fill="currentColor" />
+    </svg>
+    <strong>Sonar Integrity</strong><span class="label">STUDIO</span
+    ><span class="privacy">● &nbsp; Local processing</span>
+    <a class="switch" href="./">Bathymetry ↗</a
+    ><a
+      href="https://github.com/bayrammgok/sonar-integrity/blob/main/docs/arrays.md"
+      >Schema ↗</a
+    >
+  </header>
+  <main id="audit">
+    <aside>
+      <div class="source">
+        <small>IMAGING SONAR</small
+        ><button class="link" id="example">Try example</button>
+      </div>
+      <button id="open">
+        Open recording<span>NPZ · HDF5 · SOVIS Parquet</span>
+      </button>
+      <input id="file" type="file" hidden accept=".npz,.h5,.hdf5,.parquet" />
+      <h2 id="fileName">Synthetic example</h2>
+      <label
+        >First row<select id="order">
+          <option value="">Choose order</option>
+          <option value="near">Near first</option>
+          <option value="far">Far first</option>
+        </select></label
+      >
+      <label
+        >Threshold A<input type="number" id="base" value="40" min="1" max="255"
+      /></label>
+      <label
+        >Threshold B<input type="number" id="alt" value="80" min="1" max="255"
+      /></label>
+      <button id="run">Run audit</button>
+      <button hidden id="stop">Cancel</button>
+      <p role="status" id="status">
+        Run the built-in example or choose a local file.
+      </p>
+      <hr />
+      <small>ANALYSIS POLICY</small>
+      <p>
+        Split at clock reversals, long gaps, non-increasing ping IDs, receipt
+        reversals and changes in geometry, gain or mode. Keep every ping and
+        original timestamp.
+      </p>
+      <p>
+        Warnings are review cues. A repeated image or strong early return may
+        represent a real target.
+      </p>
+      <hr />
+      <small>INPUT</small>
+      <p>
+        Trusted recordings up to 128 MiB. Use the array schema or native SOVIS
+        Parquet. The scientific runtime downloads from jsDelivr. Data stays in
+        your browser.
+      </p>
+    </aside>
+    <div id="work">
+      <small>RECORDING QUALITY</small>
+      <h1>Imaging audit</h1>
+      <div id="intro">
+        Compare first returns at two thresholds. Inspect each flagged ping and
+        export a segmented timeline without editing the recording.
+      </div>
+      <div id="report" hidden>
+        <div id="numbers"></div>
+        <p id="summary"></p>
+        <div class="source">
+          <small
+            >BEAM COVERAGE · <span style="color: #79e0ce">A</span> /
+            <span style="color: #94a6ff">B</span></small
+          ><button id="next">Next flag →</button>
+        </div>
+        <canvas
+          width="1600"
+          height="210"
+          id="timeline"
+          aria-label="Detected beam fractions. Amber ticks mark segment boundaries."
+        ></canvas>
+        <input
+          id="cursor"
+          type="range"
+          min="0"
+          value="0"
+          aria-label="Ping index"
+        />
+        <div class="pair">
+          <div>
+            <canvas id="frame" aria-label="Polar intensity preview"></canvas>
+            <p id="caption"></p>
+          </div>
+          <div>
+            <small id="segment"></small>
+            <h2 id="ping"></h2>
+            <div id="flags"></div>
+            <dl id="details"></dl>
+          </div>
+        </div>
+        <div class="source">
+          <small>DERIVED VIEW</small
+          ><select id="segments" aria-label="Segment for CSV export"></select>
+        </div>
+        <p>
+          Amber lines separate segments. Flags are review cues, not rejected
+          pings. Keep segments independent when fitting a trajectory.
+        </p>
+        <button id="csv">↓ Ping CSV</button>
+        <button id="json">↓ Complete audit JSON</button>
+      </div>
+    </div>
+  </main>
+  <script src="imaging.js"></script>
+</html>
