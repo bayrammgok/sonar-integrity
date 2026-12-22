@@ -17,8 +17,8 @@ from pyproj import Transformer
 from scipy.ndimage import map_coordinates
 
 
-def verify(root):
-    manifest = Path(__file__).resolve().parents[1] / "docs/signed/inputs.sha256"
+def verify(root, name_list="inputs.sha256"):
+    manifest = Path(__file__).resolve().parents[1] / "docs/signed" / name_list
     files = []
     for line in manifest.read_text().splitlines():
         digest, name = line.split()

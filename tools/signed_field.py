@@ -1,6 +1,7 @@
 """Build reference-free scan matches, then attach independently read scores."""
 
 import csv
+import itertools
 import sys
 from pathlib import Path
 
@@ -35,7 +36,7 @@ def factors(points, rays, res, stride):
             adjacent.append(None)
     # Never infer a trajectory across a failed adjacent match.
     boundaries = [0, *[i + 1 for i in failures], len(points)]
-    for start, stop in zip(boundaries, boundaries[1:]):
+    for start, stop in itertools.pairwise(boundaries):
         if stop - start < stride + 1:
             continue
         n = stop - start - stride
@@ -55,26 +56,27 @@ def factors(points, rays, res, stride):
         yield (
             start,
             stop,
-            dict(
-                single=np.array(adjacent[start : stop - 1]),
-                pose=pose,
-                signed=signed,
-                rank=rank,
-                resolution=res,
-            ),
+            {
+                "single": np.array(adjacent[start : stop - 1]),
+                "pose": pose,
+                "signed": signed,
+                "rank": rank,
+                "resolution": res,
+            },
         )
 
 
-def clips(root):
-    files = verify(root)
-    for i in [2, 5, 8]:
-        yield f"aracati-{i}0", 50, 3, aracati(root / f"ara{i}")
+def clips(root, reserve=False):
+    files = verify(root, "reserve.sha256" if reserve else "inputs.sha256")
+    labels = [35, 65] if reserve else [20, 50, 80]
+    for i in labels:
+        yield f"aracati-{i}", 50, 3, aracati(root / f"ara{i if reserve else i // 10}")
     for session in ["am", "pm"]:
-        for i, clip in zip([2, 5, 8], sunboat(root, files, session), strict=True):
-            yield f"sunboat-{session}-{i}0", 20, 2, clip
+        for i, clip in zip(labels, sunboat(root, files, session), strict=True):
+            yield f"sunboat-{session}-{i}", 20, 2, clip
 
 
-def main(root, out):
+def main(root, out, reserve=False):
     out.mkdir(parents=True, exist_ok=False)
     with (out / "coverage.csv").open("w", newline="") as f:
         writer = csv.writer(f)
@@ -89,7 +91,7 @@ def main(root, out):
                 "resolution_m",
             ]
         )
-        for name, maximum, stride, (images, ns, truth) in clips(root):
+        for name, maximum, stride, (images, ns, truth) in clips(root, reserve):
             if len(ns) != 154 or not np.all((np.diff(ns) > 0) & (np.diff(ns) <= 10**9)):
                 raise ValueError("Unexpected length or time gap")
             points, rays, res = observations(images, maximum, 96)
@@ -107,4 +109,4 @@ def main(root, out):
 
 
 if __name__ == "__main__":
-    main(*map(Path, sys.argv[1:]))
+    main(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:] == ["reserve"])
