@@ -67,8 +67,15 @@ def factors(points, rays, res, stride):
 
 
 def clips(root, reserve=False):
-    files = verify(root, "reserve.sha256" if reserve else "inputs.sha256")
-    labels = [35, 65] if reserve else [20, 50, 80]
+    files = verify(
+        root,
+        "final.sha256"
+        if reserve == "final"
+        else "reserve.sha256"
+        if reserve
+        else "inputs.sha256",
+    )
+    labels = [10, 90] if reserve == "final" else [35, 65] if reserve else [20, 50, 80]
     for i in labels:
         yield f"aracati-{i}", 50, 3, aracati(root / f"ara{i if reserve else i // 10}")
     for session in ["am", "pm"]:
@@ -109,4 +116,8 @@ def main(root, out, reserve=False):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:] == ["reserve"])
+    main(
+        Path(sys.argv[1]),
+        Path(sys.argv[2]),
+        "final" if sys.argv[3:] == ["final"] else sys.argv[3:] == ["reserve"],
+    )

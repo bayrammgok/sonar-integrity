@@ -12,12 +12,26 @@ from PIL import Image
 from signed_field import clips, observations
 
 from sonar_integrity.motion import rotation
+from sonar_integrity.registration import register
 from sonar_integrity.signed import signed_constraint
 
 
-def rigid(source, target):
+def rigid(source, target, *, rescue=True):
+    try:
+        return _fit_rigid(source, target, np.ones(len(source)))
+    except ValueError:
+        if not rescue or len(source) < 12:
+            raise
+        # A few long tracks may move the least-squares seed outside the robust basin.
+        diff = target - source
+        residual = np.linalg.norm(diff - np.median(diff, axis=0), axis=1)
+        scale = max(2.0, float(np.median(residual)))
+        return _fit_rigid(source, target, 1 / (1 + (residual / scale) ** 2))
+
+
+def _fit_rigid(source, target, w):
     """Fit a proper SE(2) transform in pixels with robust reprojection weights."""
-    w = np.ones(len(source))
+
     for _ in range(8):
         if (w > 0.1).sum() < 12:
             raise ValueError("Insufficient supported tracks")
@@ -51,7 +65,7 @@ def tracks(a):
     return cv2.goodFeaturesToTrack(a, 320, 0.008, 12, mask=mask, blockSize=9)
 
 
-def fit(a, b, p, res):
+def fit(a, b, p, res, *, rescue=False):
     if p is None or len(p) < 12:
         raise ValueError("Too few features")
     kw = {"winSize": (31, 31), "maxLevel": 3}
@@ -60,18 +74,28 @@ def fit(a, b, p, res):
     ok = ((s * t).ravel() > 0) & (np.linalg.norm((back - p)[:, 0], axis=1) < 1.5)
     origin = np.array([a.shape[0] - 1, (a.shape[1] - 1) / 2])
     source, target = [origin - v[ok, 0, ::-1] for v in (p, q)]
-    pose = rigid(source, target)
+    pose = rigid(source, target, rescue=rescue)
     pose[:2] *= res
     return pose
 
 
-def generate(raw, maximum, stride):
+def generate(raw, maximum, stride, hybrid=False):
     points, rays, res = observations(raw, maximum, 96)
     frames = [image(p) for p in raw]
     features = [tracks(a) for a in frames]
 
+    fallback = set()
+
     def match(i, j):
-        return fit(frames[j], frames[i], features[j], res)
+        try:
+            return fit(frames[j], frames[i], features[j], res, rescue=hybrid)
+        except ValueError:
+            if not hybrid:
+                raise
+            x, y = points[i][0], points[j][0]
+            pose = register(x, y, np.ones(len(x)), np.ones(len(y)), "search")
+            fallback.add((i, j))
+            return pose
 
     edges = []
     cuts = [0]
@@ -112,6 +136,7 @@ def generate(raw, maximum, stride):
                 "signed": signed,
                 "resolution": res,
                 "supported": valid,
+                "fallback_count": sum(start <= i < j < stop for i, j in fallback),
             },
         )
 
@@ -130,19 +155,21 @@ def main(root, out, reserve):
                 "long_possible_in_segments",
                 "usable",
                 "signed_supported",
+                "fallback_count",
             ]
         )
         for name, maximum, stride, (raw, ns, truth) in clips(root, reserve):
             if len(ns) != 154 or not np.all((np.diff(ns) > 0) & (np.diff(ns) <= 10**9)):
                 raise ValueError("Time discontinuity")
-            totals = np.zeros(5, int)
-            for i, j, d in generate(raw, maximum, stride):
+            totals = np.zeros(6, int)
+            for i, j, d in generate(raw, maximum, stride, hybrid=reserve == "final"):
                 totals += [
                     1,
                     j - i,
                     len(d["pose"]),
                     sum(d["rank"] == 3),
                     sum(d["supported"]),
+                    d.pop("fallback_count"),
                 ]
                 np.savez(out / f"{name}_{i:03}.npz", **d, ns=ns[i:j], truth=truth[i:j])
             print(name, *totals, flush=True)
@@ -151,6 +178,10 @@ def main(root, out, reserve):
 
 
 if __name__ == "__main__":
-    if sys.argv[3] not in ("pilot", "reserve"):
+    if sys.argv[3] not in ("pilot", "reserve", "final"):
         raise ValueError("Unknown split")
-    main(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3] == "reserve")
+    main(
+        Path(sys.argv[1]),
+        Path(sys.argv[2]),
+        "final" if sys.argv[3] == "final" else sys.argv[3] == "reserve",
+    )

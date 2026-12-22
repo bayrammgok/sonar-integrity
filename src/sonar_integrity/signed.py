@@ -86,3 +86,21 @@ def cycle_loss(single, poses, operators, resolution):
         projected = d @ diff
         out[i] = exposure(projected, resolution * np.sqrt(stride + 1))
     return out
+
+
+def combined_loss(cycle, signed):
+    """Apply signed attenuation to the complement of the cycle loss."""
+    a, b = np.asarray(cycle), np.asarray(signed)
+    if a.shape != b.shape or a.ndim != 3 or a.shape[1:] != (3, 3):
+        raise ValueError("Expected matched stacks of 3x3 loss operators")
+    for d in (a, b):
+        if not np.isfinite(d).all() or not np.allclose(
+            d, d.swapaxes(1, 2), rtol=0, atol=1e-10
+        ):
+            raise ValueError("Invalid loss")
+        eig = np.linalg.eigvalsh(d)
+        if np.any((eig < -1e-9) | (eig > 1 + 1e-9)):
+            raise ValueError("Unbounded loss")
+    values, axes = np.linalg.eigh(np.eye(3) - a)
+    root = (axes * np.sqrt(np.maximum(values, 0))[:, None, :]) @ axes.swapaxes(1, 2)
+    return a + root @ b @ root

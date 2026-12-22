@@ -9,16 +9,16 @@ from scipy.spatial.distance import pdist
 from sector_graph import solve
 
 from sonar_integrity.motion import rotation
-from sonar_integrity.signed import cycle_loss
+from sonar_integrity.signed import combined_loss, cycle_loss
 
 
-def policies(signed, single, pose, resolution):
+def policies(signed, single, pose, resolution, extended=False):
     def gated(m):
         return cycle_loss(single, pose, m, resolution)
 
     shuffled = np.random.default_rng(2026).permutation(signed)
     isotropic = np.trace(signed, axis1=1, axis2=2)[:, None, None] * np.eye(3) / 3
-    return {
+    result = {
         "equal": np.zeros_like(signed),
         "isotropic": isotropic,
         "shuffled": shuffled,
@@ -27,6 +27,11 @@ def policies(signed, single, pose, resolution):
         "cycle_shuffled": gated(shuffled),
         "cycle_signed": gated(signed),
     }
+
+    if extended:
+        result["combined"] = combined_loss(result["cycle"], signed)
+        result["combined_shuffled"] = combined_loss(result["cycle"], shuffled)
+    return result
 
 
 def errors(xy, truth):
@@ -42,7 +47,7 @@ def errors(xy, truth):
     )
 
 
-def main(root):
+def main(root, extended=False):
     paths = sorted(root.glob("*.npz"))
     if not paths:
         raise ValueError("No experiments")
@@ -64,7 +69,7 @@ def main(root):
             with np.load(path) as data:
                 d = dict(data)
             for label, matrices in policies(
-                d["signed"], d["single"], d["pose"], float(d["resolution"])
+                d["signed"], d["single"], d["pose"], float(d["resolution"]), extended
             ).items():
                 xy = solve(d["single"], d["pose"], d["rank"], matrices)
                 row = [
@@ -81,4 +86,4 @@ def main(root):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), sys.argv[2:] == ["--extended"])
