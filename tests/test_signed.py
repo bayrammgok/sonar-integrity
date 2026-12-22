@@ -78,3 +78,91 @@ def test_image_motion_robust_to_outliers():
     np.testing.assert_allclose(rigid(x, y), [5, -3, 0.06], atol=0.001)
     with pytest.raises(ValueError):
         rigid(x[:4], y[:4])
+
+
+def test_combined_preserves_bounds_and_orthogonal_information():
+    from sonar_integrity.signed import combined_loss
+
+    a = np.array([np.diag([0.6, 0.0, 1.0])])
+    b = np.array([np.diag([0.5, 0.7, 1.0])])
+    np.testing.assert_allclose(combined_loss(a, b)[0], np.diag([0.8, 0.7, 1]))
+    rng = np.random.default_rng(42)
+    losses = np.array([exposure(v, 0.001) for v in rng.normal(size=(64, 3))])
+    c = combined_loss(losses, losses[::-1])
+    assert np.linalg.eigvalsh(c - losses).min() >= -1e-12
+    assert np.linalg.eigvalsh(c).max() <= 1 + 1e-12
+    with pytest.raises(ValueError):
+        combined_loss(a, 2 * b)
+
+
+def test_field_sensor_frame_and_resolution():
+    import io
+
+    from PIL import Image
+    from signed_inputs import polar
+
+    f = io.BytesIO()
+    image = np.full((497, 902, 3), [7, 25, 100], np.uint8)
+    Image.fromarray(image).save(f, format="PNG")
+    im, rays, res = polar(f.getvalue(), 20)
+    assert res * 496 == 20
+    assert im[0].max() == 0 and im[100].min() == 100
+    assert rays[0, 1] > 0 > rays[-1, 1]
+    np.testing.assert_allclose(np.linalg.norm(rays, axis=1), 1)
+
+
+def test_no_fabricated_rigid_track():
+    pytest.importorskip("cv2")
+    from signed_flow import fit
+
+    blank = np.zeros((80, 80), dtype=np.uint8)
+    with pytest.raises(ValueError):
+        fit(blank, blank, None, 1.0, rescue=True)
+
+
+def test_stationary_reference_and_equal_operator():
+    pytest.importorskip("gtsam")
+    from sector_graph import solve
+    from signed_graph import errors, policies
+
+    chain = np.array([[1.0, 0.0, 0.0], [1.0, 0.0, 0.0]])
+    skip = np.array([[2.0, 0.0, 0.0]])
+    truth = np.array(
+        [[5.0, 1.0, np.pi / 2], [5.0, 2.0, np.pi / 2], [5.0, 3.0, np.pi / 2]]
+    )
+    for m in policies(np.zeros((1, 3, 3)), chain, skip, 0.01, True).values():
+        pred = solve(chain, skip, [3], m)
+        np.testing.assert_allclose(errors(pred, truth), 0, atol=1e-12)
+
+
+def test_field_report_reproduces_segment_denominators():
+    import csv
+    from pathlib import Path
+
+    def rows(path):
+        with path.open() as f:
+            return list(csv.DictReader(f))
+
+    root = Path(__file__).resolve().parents[1] / "docs/signed"
+    assert len(list(root.glob("*/summary.csv"))) == 10
+    for table in root.glob("*/summary.csv"):
+        segments = rows(table.parent / "navigation.csv")
+        coverage = {r["clip"]: r for r in rows(table.parent / "coverage.csv")}
+        for row in rows(table):
+            c = coverage[row["clip"]]
+            assert int(c["covered"]) <= int(c["input"])
+            for label in list(row)[5:]:
+                matches = [
+                    s
+                    for s in segments
+                    if s["clip"].startswith(row["clip"] + "_") and s["policy"] == label
+                ]
+                assert len(matches) == int(c["segments"])
+                n = np.array([int(s["poses"]) for s in matches])
+                assert sum(n) == int(c["covered"])
+                weights = n * (n - 1) // 2 if row["metric"] == "distance_rmse_m" else n
+                assert sum(weights) == int(row["n"])
+                err = np.array([float(s[row["metric"]]) for s in matches])
+                assert float(row[label]) == pytest.approx(
+                    np.sqrt(np.average(err**2, weights=weights))
+                )

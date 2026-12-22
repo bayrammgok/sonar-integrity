@@ -27,6 +27,8 @@ The **hosted browser workspace** and the date-line fix postdate this release. Fo
 
 ## Evidence by question
 
+[Signed sonar weighting and hybrid navigation on two field datasets](signed/README.md) • experimental branch only.
+
 Development branch only • [Sector sensitivity, next-edge forecasting and GTSAM replay](sector/README.md). These experiments postdate the archived release.
 
 | Question | Experiment and endpoint | Interpretation |
