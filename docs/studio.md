@@ -33,7 +33,9 @@ Use 1 m spacing and Cell mean for this example. Cells without observations stay 
 
 For ordinary grids increase spacing if the area is too large. Crop dense recordings if the local fit exceeds its limits. For Balanced, the top-left input node is the first output node. The first two modes report cell centres. BathyCube uses illustrative 0.25 m horizontal and 0.1 m vertical sigmas. A local blocked fit combines residuals; the gate requires two training folds to support changes to the plane. Balanced preserves the integrated plane mean over the complete rectangle. It is not a physical calibration. See [validation](validation.md).
 
-Export includes surface.csv (finite selected cells with layer columns), grids.npz (full arrays with NaN gaps), survey.json (spacing, origin, dimensions, coverage and depth range) and run.json (version, settings and input SHA-256). Row indices increase southward. Use x0 + column × cell_m and y0 − row × cell_m. Do not treat input coordinates or fingerprints as anonymous.
+Cell mean and Adaptive local also run the [recording check](checks.md). Red cells hold marked soundings. Choose *mean, marked hidden* to see the grid without them. Spacing grows automatically when the area is too large, and a line that is too dense for Adaptive local opens as Cell mean.
+
+Export includes checks.json (marked places, pauses and per-ping state), surface.csv (finite selected cells with layer columns), grids.npz (full arrays with NaN gaps), survey.json (spacing, origin, dimensions, coverage and depth range) and run.json (version, settings and input SHA-256). Row indices increase southward. Use x0 + column × cell_m and y0 − row × cell_m. Do not treat input coordinates or fingerprints as anonymous.
 
 ## Imaging sonar
 

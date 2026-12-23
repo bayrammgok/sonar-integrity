@@ -10,7 +10,7 @@
   <link rel="icon" href="data:," /><title>
     Sonar Integrity Studio · Multibeam explorer
   </title>
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
   <header>
     <svg viewBox="0 0 48 38" width="36" aria-hidden="true">
       <path
@@ -29,8 +29,11 @@
   <main>
     <aside>
       <div class="source">
-        <small>DATA SOURCE</small
-        ><button class="link" id="sample">Load example</button>
+        <small>EXAMPLE</small
+        ><select id="sample" aria-label="Example">
+          <option value="greenland">Raw line, Greenland</option>
+          <option value="noaa">Clean line, NOAA</option>
+        </select>
       </div>
       <button id="open">
         <svg
@@ -62,6 +65,21 @@
       <button id="abort" hidden>Cancel analysis</button>
       <button id="rerun" hidden>Rebuild grid</button>
       <p id="message" role="status">Files stay on this device.</p>
+      <div id="check" hidden>
+        <hr />
+        <small>RECORDING CHECK</small>
+        <h2 id="verdict"></h2>
+        <p id="verdictText"></p>
+        <p class="key">
+          <i class="look"></i>Look again <i class="pause"></i>Pause
+        </p>
+        <label
+          ><span
+            ><input type="checkbox" id="hide" /> Hide marked soundings</span
+          ></label
+        >
+        <button id="report">↓ &nbsp; Save check report</button>
+      </div>
       <hr />
       <small>SURVEY OVERVIEW</small>
       <h2 id="name">FA2806.all</h2>
@@ -147,6 +165,22 @@
           >
         </div>
       </section>
+      <div id="along" hidden>
+        <div>
+          <small>ALONG THE LINE</small>
+          <button id="next">Next place →</button>
+        </div>
+        <div>
+          <canvas
+            id="strip"
+            width="1200"
+            height="110"
+            role="img"
+            aria-label="Median depth of every ping in recording order. Red pings need a look. Amber lines are pauses."
+          ></canvas>
+          <p id="place" role="status"></p>
+        </div>
+      </div>
       <footer>
         <div>
           <small>EAST–WEST SECTION</small>
@@ -167,6 +201,21 @@
   <dialog id="info">
     <form method="dialog"><button>Close ×</button></form>
     <h2>Field guide</h2>
+    <p>
+      <b>What is this?</b> A ship measures the seabed with sound. Sometimes the
+      sonar loses the bottom and records a depth that is not there, or stops
+      for a moment. This page opens such a recording, draws the seabed and
+      marks the places to check before you trust the map.
+    </p>
+    <p>
+      <b>Red</b> means the depth differs from nearby pings by more than 10%, or
+      that nearby pings disagree with each other. <b>Amber</b> means the sonar
+      sent no ping for at least a second and three times its usual interval.
+      These are places to look at, not proven errors. A wreck or a cliff can
+      turn red. Errors below about 10% of the depth, and errors that stay
+      the same along the line, are not detected. Hide marked soundings changes
+      the picture only. Your file is never edited.
+    </p>
     <p>
       Adaptive local uses four robust fits and ping-group validation. Example: a
       precomputed 5 m NOAA grid. Own file: 250,000 soundings, 16,000 cells and
@@ -209,11 +258,20 @@ x_m,y_m,depth_m,ping
       href="https://github.com/noaa-ocs-hydrography/kluster/blob/b6667cbc5ed8a565528130dee41c9fcbe1d2117a/tests/resources/0009_20170523_181119_FA2806.all"
       >NOAA sample</a
     >
-    · <a href="Three-LICENSE.txt">Three.js</a> ·
+    ·
+    <a href="https://doi.org/10.5285/543cbcd8-4e2c-4927-a91e-52d42e75cfb4"
+      >Greenland data</a
+    >: Inall et al. (2026), NERC EDS UK Polar Data Centre,
+    <a
+      href="http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      >Open Government Licence v3.0</a
+    >, gridded at 3 m ·
+    <a href="Three-LICENSE.txt">Three.js</a> ·
     <a href="GeographicLib-LICENSE.txt">GeographicLib</a>
   </dialog>
   <script src="three.min.js"></script>
   <script src="layers.js"></script>
-  <script src="app.js?v=3"></script>
-  <script src="open.js?v=5"></script>
+  <script src="cues.js"></script>
+  <script src="app.js?v=4"></script>
+  <script src="open.js?v=6"></script>
 </html>

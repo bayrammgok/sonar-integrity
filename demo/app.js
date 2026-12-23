@@ -1,6 +1,6 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
-function start(data) {
+function start(data, camera) {
   const {
     shape: [rows, cols],
     depth_m: d,
@@ -64,6 +64,7 @@ function start(data) {
         .lerp(stops[a + 1], t - a)
         .toArray(),
     );
+    if (data.marked?.[k] && !data.hiding) rgb.splice(-3, 3, 1, 0.16, 0.13);
     if (j && i && d[k] != null && d[k - cols - 1] != null) {
       if (d[k - cols] != null) faces.push(k - cols - 1, k, k - cols);
       if (d[k - 1] != null) faces.push(k - cols - 1, k - 1, k);
@@ -112,6 +113,27 @@ function start(data) {
   );
   dot.renderOrder = 3;
   scene.add(mesh, grid, line, dot);
+  // Pauses: a bar over the stretch travelled without a ping.
+  const bars = new THREE.Group();
+  for (const p of data.checks?.places ?? []) {
+    if (p.kind !== "gap") continue;
+    const [a, b] = [data.checks.track[p.first], data.checks.track[p.last]];
+    const z = data.checks.ping_depth_m[p.first] ?? mid;
+    const bar = new THREE.Mesh(
+      new THREE.BoxGeometry(width * 0.008, 0.001, Math.max(p.metres, h)),
+      new THREE.MeshBasicMaterial({ color: 0xffb043, depthTest: false }),
+    );
+    bar.position.set(
+      (a[0] + b[0]) / 2 - x0 - cx * h,
+      mid - z,
+      y0 - (a[1] + b[1]) / 2 - cy * h,
+    );
+    bar.rotation.y = Math.atan2(b[0] - a[0], a[1] - b[1]);
+    bar.userData.y = bar.position.y;
+    bar.renderOrder = 4;
+    bars.add(bar);
+  }
+  scene.add(bars);
   let spin = 0.48,
     tilt = 0.62,
     zoom = 1,
@@ -155,6 +177,8 @@ function start(data) {
     mesh.visible = !cloud.visible;
     extra.scale(mesh.scale.y);
     line.scale.y = mesh.scale.y;
+    for (const bar of bars.children)
+      bar.position.y = bar.userData.y * mesh.scale.y;
     dot.visible = pick != null;
     if (dot.visible)
       dot.position.fromArray(vertices, pick * 3).multiply(mesh.scale);
@@ -257,12 +281,20 @@ function start(data) {
     a.href = URL.createObjectURL(
       new Blob([csv.join("\n")], { type: "text/csv" }),
     );
-    a.download = "section-row-" + row + ".csv";
+    a.download = "section-row-" + row + (data.hiding ? "-unmarked" : "") + ".csv";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
   section();
-  if (!renderer) return;
+  // Show the grid cell at an east-north position, or its section if empty.
+  function focus(east, north) {
+    const j = Math.max(0, Math.min(cols - 1, Math.round((east - x0) / h))),
+      i = Math.max(0, Math.min(rows - 1, Math.round((y0 - north) / h))),
+      k = i * cols + j;
+    $("row").value = rows - 1 - i;
+    section(d[k] == null ? undefined : k);
+  }
+  if (!renderer) return Object.assign(() => {}, { focus, camera: () => null });
   $("loading").hidden = true;
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   map.append(renderer.domElement);
@@ -271,7 +303,11 @@ function start(data) {
     draw();
   });
   observer.observe(map);
-  view(false);
+  view(camera?.plan ?? false);
+  if (camera) {
+    ({ spin, tilt, zoom } = camera);
+    draw();
+  }
   function view(flat) {
     plan = flat;
     spin = flat ? 0 : 0.48;
@@ -342,6 +378,7 @@ function start(data) {
     $("tip").textContent =
       d[k].toFixed(2) +
       " m" +
+      (data.marked?.[k] && !data.hiding ? " · look" : "") +
       ($("color").value === "depth_m"
         ? ""
         : " · " + data[$("color").value][k].toFixed(3) + " m");
@@ -376,7 +413,7 @@ function start(data) {
   };
   map.onpointercancel = () => (drag = null);
   map.onpointerleave = () => ($("tip").hidden = true);
-  return () => {
+  const stop = () => {
     observer.disconnect();
     scene.traverse((obj) => {
       obj.geometry?.dispose();
@@ -386,4 +423,8 @@ function start(data) {
     renderer.dispose();
     renderer.forceContextLoss();
   };
+  return Object.assign(stop, {
+    focus,
+    camera: () => ({ spin, tilt, zoom, plan }),
+  });
 }

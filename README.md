@@ -2,28 +2,34 @@
 
 [![Tests](https://github.com/bayrammgok/sonar-integrity/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/bayrammgok/sonar-integrity/actions/workflows/tests.yml)
 [![PyPI](https://img.shields.io/pypi/v/sonar-integrity?color=09776e)](https://pypi.org/project/sonar-integrity/)
-[![DOI for Sonar Integrity 1.0.0](https://zenodo.org/badge/DOI/10.5281/zenodo.25484406.svg)](https://doi.org/10.5281/zenodo.25484406)
+[![DOI for all versions](https://zenodo.org/badge/DOI/10.5281/zenodo.25484405.svg)](https://doi.org/10.5281/zenodo.25484405)
 [![Python 3.11–3.13 tested](https://img.shields.io/badge/tested_Python-3.11–3.13-335673)](https://github.com/bayrammgok/sonar-integrity/actions/workflows/tests.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-475569)](LICENSE)
 
-**Inspect a sonar recording before you trust the map.** Find gaps in ping timing, see which first returns are sensitive to noise, or turn multibeam bottom detections into a 3D surface. Studio runs on your computer and keeps survey files local.
+**Check a sonar recording before you trust the map.**
+
+Ships and underwater robots measure the seabed with sound. Sometimes the sonar loses the bottom and records a depth that is not there, or stops for a moment. On the map this looks like a wall or a hole. Sonar Integrity opens the recording, draws the seabed in 3D and marks the places to look at again. It is free, runs in the browser and keeps your files on your computer.
 
 **[Explore bathymetry ↗](https://bayrammgok.github.io/sonar-integrity/)** · **[Audit imaging sonar ↗](https://bayrammgok.github.io/sonar-integrity/imaging.html)** · [Launch Studio](#launch-studio) · [Supported inputs](#bring-a-recording) · [Python example](#measure-first-return-sensitivity) · [Validation](docs/validation.md) · [Releases](https://github.com/bayrammgok/sonar-integrity/releases)
 
-![Studio showing a synthetic seabed ridge with a depth scale, survey controls and grid statistics](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/v1.0.0/docs/studio.png)
+![A raw line from Greenland. False walls are marked in red, the seabed is blue and a strip below shows every ping.](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/v1.1.0/docs/greenland.png)
+
+*Raw line from the 2025 RV Skagerak cruise, East Greenland, before any cleaning. Red cells hold depths that disagree with nearby pings. Data: [Inall et al. 2026](https://doi.org/10.5285/543cbcd8-4e2c-4927-a91e-52d42e75cfb4), Open Government Licence v3.0. [How the check works and what it misses](docs/checks.md).*
+
+![Studio showing a synthetic seabed ridge with a depth scale, survey controls and grid statistics](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/v1.1.0/docs/studio.png)
 
 *Built-in ridge example · 13,824 synthetic soundings · 2 m cells · 3× vertical exaggeration for display.*
 
 ## Browser workspace
 
-Choose **Adaptive local** on the NOAA example to inspect the residual scale and model spread. Turn on contours or select **Measure** and pick two cells. For imaging sonar, try the built-in audit or open a compatible NPZ, HDF5 or SOVIS Parquet recording. Review flagged pings and export separate segments without modifying the source. Advanced tools download Python dependencies from jsDelivr. [Limits, data handling and checks](docs/browser.md).
+The Greenland example opens first. Select **Next place** to step through the marks and **Hide marked soundings** to see the seabed without them. Choose **Adaptive local** on the NOAA example to inspect the residual scale and model spread. Turn on contours or select **Measure** and pick two cells. For imaging sonar, try the built-in audit or open a compatible NPZ, HDF5 or SOVIS Parquet recording. Review flagged pings and export separate segments without modifying the source. Advanced tools download Python dependencies from jsDelivr. [Limits, data handling and checks](docs/browser.md).
 
 ## Launch Studio
 
 With [uv](https://docs.astral.sh/uv/) installed, run this in a terminal on Windows, macOS or Linux:
 
 ```sh
-uvx --python 3.12 --from sonar-integrity==1.0.0 sonar-studio
+uvx --python 3.12 --from sonar-integrity==1.1.0 sonar-studio
 ```
 
 **First session.** Orbit the ridge, switch to **Plan view**, then select **Imaging audit** from the example menu. Look for the gap in the ping timeline. Both examples work without a recording. Save **Export ZIP** before the next analysis. Press Ctrl+C in the terminal to stop Studio.
@@ -34,7 +40,7 @@ uvx --python 3.12 --from sonar-integrity==1.0.0 sonar-studio
 In a Python 3.11–3.13 virtual environment:
 
 ```sh
-python -m pip install sonar-integrity==1.0.0
+python -m pip install sonar-integrity==1.1.0
 sonar-studio
 ```
 
@@ -47,6 +53,14 @@ sonar-audit demo --out demo-report
 Open `demo-report/index.html` and use **Locate** to cycle through flagged pings. Choose a fresh output directory for each run.
 
 </details>
+
+## Check a whole folder
+
+```sh
+sonar-check survey-folder --csv result.csv
+```
+
+It lists every ALL, KMALL and XYZ CSV line with unusual depths or pauses. Files are only read.
 
 ## Bring a recording
 
@@ -67,7 +81,7 @@ Studio accepts files up to 1 GiB. Processing can require substantially more RAM.
 
 *NOAA [Kluster FA2806 sample](https://github.com/noaa-ocs-hydrography/kluster/blob/master/tests/resources/0009_20170523_181119_FA2806.all) · 78,133 detections · 185 × 211 grid · 2 m cell mean · 3× display exaggeration.*
 
-In the [browser demo](https://bayrammgok.github.io/sonar-integrity/), select a cell or move the northing slider to inspect an east–west depth section. Download the occupied cells as CSV. The NOAA example uses a precomputed grid. **Open sonar file** processes supported ALL, KMALL and metric CSV locally in a browser worker. No installation or file upload is required. See [browser limits and verification](docs/browser.md). To regenerate it from the linked ALL file with version 1.0.0, run `python tools/build_demo.py PATH_TO_ALL` in a source checkout.
+In the [browser demo](https://bayrammgok.github.io/sonar-integrity/), select a cell or move the northing slider to inspect an east–west depth section. Download the occupied cells as CSV. The NOAA example uses a precomputed grid. **Open sonar file** processes supported ALL, KMALL and metric CSV locally in a browser worker. No installation or file upload is required. See [browser limits and verification](docs/browser.md). To regenerate it from the linked ALL file run `python tools/build_demo.py PATH_TO_ALL` in a source checkout.
 
 In Studio, try the same file at 2 m spacing. Compare the gaps at the edges with the missing cells in `grids.npz`. The ZIP includes the settings and input SHA-256 in `run.json` so a colleague can identify the recording and repeat the analysis.
 
@@ -101,7 +115,7 @@ The first three samples have median 45. Lowering 45 by five counts still meets t
 
 ## Citing Sonar Integrity
 
-Gök, B. (2026). *Sonar Integrity* (Version 1.0.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25484406](https://doi.org/10.5281/zenodo.25484406)
+Gök, B. (2026). *Sonar Integrity* (Version 1.1.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25484405](https://doi.org/10.5281/zenodo.25484405)
 
 Use [CITATION.cff](CITATION.cff) for the stable package. If you used the browser workspace or a source checkout, record its exact revision separately. The [research guide](docs/research.md) includes BibTeX, dataset provenance, input checksums and a reproducible validation workflow.
 

@@ -3,6 +3,7 @@ self.window = self;
 importScripts("geographiclib-geodesic.min.js");
 delete self.window;
 importScripts("runtime.js");
+importScripts("checks.js");
 const rad = Math.PI / 180;
 function check(test, message = "Invalid or unsupported Kongsberg datagram") {
   if (!test) throw Error(message);
@@ -22,16 +23,13 @@ function parse(buffer, ext, h, adaptive) {
     left = Infinity,
     top = -Infinity;
   const pts = new Float64Array(3 * Math.min(2000000, bytes.length));
-  let group = -1;
-  const groups = adaptive ? new Float64Array(250000) : null;
+  let group = -1,
+    beam = 0;
+  const groups = new Float64Array(pts.length / 3),
+    sector = new Uint8Array(groups.length),
+    heads = [],
+    track = [];
   function add(x, y, z) {
-    if (adaptive) {
-      check(
-        n < 250000,
-        "Adaptive mode supports up to 250,000 soundings. Split the line.",
-      );
-      groups[n] = group;
-    }
     check(
       Number.isFinite(x + y + z) &&
         z > 0 &&
@@ -44,6 +42,8 @@ function parse(buffer, ext, h, adaptive) {
     pts[n * 3] = x;
     pts[n * 3 + 1] = y;
     pts[n * 3 + 2] = z;
+    groups[n] = group;
+    sector[n] = Math.min(Math.floor(beam * SECTORS), SECTORS - 1);
     n++;
   }
   function project(lat, lon) {
@@ -155,7 +155,10 @@ function parse(buffer, ext, h, adaptive) {
         angle = (u(p + 16) * rad) / 100,
         c = Math.cos(angle),
         s = Math.sin(angle);
+      heads.push(u(p + 14));
+      track.push([t, x, y]);
       for (let j = 0; j < u(p + 24); j++) {
+        beam = j / u(p + 24);
         const q = p + 36 + j * 20,
           d = f(q),
           r = f(q + 4),
@@ -192,7 +195,13 @@ function parse(buffer, ext, h, adaptive) {
         check(stride >= 120 && start + count * stride <= end);
         if (bytes[p + 8] === 3)
           check(u(i) === 152 && u(rx) === 32 && stride === 120);
+        heads.push(bytes[p + 29] * 256 + bytes[p + 31]);
+        track.push([
+          l(p + 12) * 1000 + Math.floor(l(p + 16) / 1e6),
+          ...project(lat, lon),
+        ]);
         for (let j = 0; j < count; j++) {
+          beam = j / count;
           const q = start + j * stride,
             z = f(q + 96) - f(i + 108);
           if (!bytes[q + 3] && bytes[q + 4] > 0 && z > 0 && Number.isFinite(z)) {
@@ -206,10 +215,74 @@ function parse(buffer, ext, h, adaptive) {
     }
   }
   check(n >= 3, "No usable survey. At least three valid detections required.");
-  let rows = 0,
-    cols = 0;
+  if (ext === "csv") {
+    // Plain XYZ has no beams or clock. Use the order inside each ping instead.
+    const ids = [...new Set(groups.subarray(0, n))].sort((a, b) => a - b),
+      index = new Map(ids.map((id, i) => [id, i])),
+      sizes = new Uint32Array(ids.length),
+      seen = new Uint32Array(ids.length);
+    for (let i = 0; i < n; i++) sizes[index.get(groups[i])]++;
+    for (let i = 0; i < n; i++) {
+      const p = index.get(groups[i]);
+      sector[i] = Math.floor((seen[p]++ / sizes[p]) * SECTORS);
+      groups[i] = p;
+      heads[p] = 0;
+    }
+  }
+  const { hidden, summary } = review(
+    pts,
+    n,
+    groups,
+    sector,
+    heads,
+    ext === "csv" ? null : track,
+  );
   const row = (i) => Math.floor((top - pts[3 * i + 1]) / h),
     col = (i) => Math.floor((pts[3 * i] - left) / h);
+  const asked = h,
+    notes = [];
+  let right = -Infinity,
+    bottom = Infinity,
+    rows = 0,
+    cols = 0;
+  for (let i = 0; i < n; i++) {
+    right = Math.max(right, pts[3 * i]);
+    bottom = Math.min(bottom, pts[3 * i + 1]);
+  }
+  // Coarsen the requested spacing only as far as the grid limits require.
+  function fit(cells) {
+    const fits = (size) => {
+      const a = Math.floor((top - bottom) / size) + 1,
+        b = Math.floor((right - left) / size) + 1;
+      return Math.max(a, b) <= 4096 && a * b <= cells;
+    };
+    if (fits(asked)) return asked;
+    for (let power = -2; power < 5; power++)
+      for (const step of [1, 1.5, 2, 3, 4, 5, 6, 8]) {
+        const size = power < 0 ? step / 10 ** -power : step * 10 ** power;
+        if (size > asked && size <= 10000 && fits(size)) return size;
+      }
+    return asked;
+  }
+  h = fit(adaptive ? 16000 : 180000);
+  if (adaptive) {
+    const load = new Map();
+    for (let i = 0; i < n; i++) {
+      const k = row(i) * 4096 + col(i);
+      load.set(k, (load.get(k) || 0) + 1);
+    }
+    if (n > 250000 || Math.max(...load.values()) > 1500) {
+      adaptive = false;
+      h = fit(180000);
+      notes.push(
+        "This line is too dense for Adaptive local. Showing Cell mean.",
+      );
+    }
+  }
+  if (h !== asked)
+    notes.push(
+      "The area is too large for " + asked + " m cells. Using " + h + " m.",
+    );
   for (let i = 0; i < n; i++) {
     rows = Math.max(rows, row(i) + 1);
     cols = Math.max(cols, col(i) + 1);
@@ -219,21 +292,21 @@ function parse(buffer, ext, h, adaptive) {
     "Grid too large. Increase cell size or split the survey.",
   );
   const counts = new Uint32Array(rows * cols),
-    total = new Float64Array(counts.length);
+    total = new Float64Array(counts.length),
+    marked = new Uint32Array(counts.length),
+    rest = new Float64Array(counts.length);
   for (let i = 0; i < n; i++) {
     const k = row(i) * cols + col(i);
     counts[k]++;
     total[k] += pts[i * 3 + 2];
+    if (hidden[i]) marked[k]++;
+    else rest[k] += pts[i * 3 + 2];
   }
   let minimum = Infinity,
     maximum = -Infinity,
     occupied = 0;
   let cloud;
   if (adaptive) {
-    check(
-      counts.length <= 16000 && counts.every((c) => c <= 1500),
-      "Adaptive limits: 16,000 cells and 1,500 detections per cell. Adjust spacing or crop.",
-    );
     cloud = new Float64Array(n * 4);
     for (let i = 0; i < n; i++) {
       cloud.set(pts.subarray(3 * i, 3 * i + 3), 4 * i);
@@ -251,6 +324,8 @@ function parse(buffer, ext, h, adaptive) {
   return {
     shape: [rows, cols],
     cell_m: h,
+    requested_cell_m: asked,
+    notes,
     x0: left + h / 2,
     y0: top - h / 2,
     minimum,
@@ -260,6 +335,11 @@ function parse(buffer, ext, h, adaptive) {
     origin_lat_lon: origin,
     method: "mean",
     depth_m,
+    unmarked_m: Array.from(rest, (sum, k) =>
+      counts[k] > marked[k] ? sum / (counts[k] - marked[k]) : null,
+    ),
+    marked: Array.from(marked),
+    checks: summary,
     cloud,
   };
 }
@@ -280,10 +360,14 @@ onmessage = async ({ data: { file, h, adaptive } }) => {
     result.sha256 = await sha(buffer);
     const cloud = result.cloud;
     delete result.cloud;
-    if (adaptive) {
+    if (cloud) {
       const [depth, noise, weight, spread] = await compute(
         ["scipy"],
-        { spacing: h, nr: result.shape[0], nc: result.shape[1] },
+        {
+          spacing: result.cell_m,
+          nr: result.shape[0],
+          nc: result.shape[1],
+        },
         "points.bin",
         new Uint8Array(cloud.buffer),
         "adapt",

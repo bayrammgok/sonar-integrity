@@ -30,6 +30,7 @@ jobs:
           git diff --exit-code -- demo/kernels.json
           node tools/check_reader.cjs
           node tools/check_layers.cjs
+          node tools/check_cues.cjs
       - name: Installed wheel and browser smoke
         if: matrix.python == '3.12'
         shell: bash

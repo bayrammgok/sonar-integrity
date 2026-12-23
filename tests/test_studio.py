@@ -58,6 +58,7 @@ def test_session(tmp_path):
                     "survey.json",
                     "surface.csv",
                     "grids.npz",
+                    "checks.json",
                 }
                 assert b"0.5,0.5,4" in z.read("surface.csv")
         finally:

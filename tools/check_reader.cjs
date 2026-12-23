@@ -8,7 +8,9 @@ const worker = {
   self: {}, importScripts() {}, onmessage: null,
   geodesic: require("../demo/geographiclib-geodesic.min.js"),
 };
-vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../demo/reader.js"), "utf8"), worker);
+vm.createContext(worker);
+for (const name of ["checks.js", "reader.js"])
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "../demo", name), "utf8"), worker);
 const records = JSON.parse(execFileSync("python", ["-c", `
 import json, runpy, struct
 fixtures = runpy.run_path("tests/test_bathymetry_contract.py")

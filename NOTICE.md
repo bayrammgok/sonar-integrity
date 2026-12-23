@@ -6,3 +6,7 @@
 - The web workspace uses the [GeographicLib JavaScript geodesic library](https://github.com/geographiclib/geographiclib-js), MIT. Its license accompanies the browser code in `demo/GeographicLib-LICENSE.txt`.
 
 No endorsement by data providers is implied. External datasets remain subject to their own terms.
+
+## Greenland example
+
+`demo/greenland.json` is a 3 m grid derived from one raw line of Inall et al. (2026), [doi:10.5285/543cbcd8-4e2c-4927-a91e-52d42e75cfb4](https://doi.org/10.5285/543cbcd8-4e2c-4927-a91e-52d42e75cfb4), NERC EDS UK Polar Data Centre. Contains data supplied by the Natural Environment Research Council under the [Open Government Licence v3.0](http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
