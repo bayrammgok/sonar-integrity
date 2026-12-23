@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sonar-integrity"
-version = "1.0.0"
-description = "Exact first-return sensitivity and replay diagnostics for imaging sonar"
+version = "1.1.0"
+description = "Check a sonar recording before you trust the map: unusual depths, pauses and weak returns"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "rosbags>=0.11,<0.12", "scipy>=1.11", "pyproj>=3.6", "pyarrow>=15", "Pillow>=10", "h5py>=3.10"]
 readme = "README.md"
@@ -25,6 +25,7 @@ sonar_integrity = ["*.html", "*.js", "*.css", "*-LICENSE.txt"]
 [project.scripts]
 sonar-studio = "sonar_integrity.studio:main"
 sonar-audit = "sonar_integrity.audit:main"
+sonar-check = "sonar_integrity.checks:main"
 sonar-clock = "sonar_integrity.clocks:main"
 sonar-integrity = "sonar_integrity.__main__:main"
 

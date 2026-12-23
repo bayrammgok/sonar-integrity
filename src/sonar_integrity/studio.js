@@ -94,6 +94,7 @@ function draw() {
   const m = current.summary,
     [ny, nx] = m.shape,
     d = current.layers[$("layer").value],
+    marks = $("layer").value === "unmarked" ? null : current.layers.marked,
     s = m.cell_m;
   let lo = Infinity,
     hi = -Infinity;
@@ -113,6 +114,9 @@ function draw() {
     ["CELL SIZE", s + " m"],
     ["GRID", nx + " × " + ny],
     ["DEPTH", lo.toFixed(2) + " – " + hi.toFixed(2) + " m"],
+    ...(m.checks
+      ? [["TO CHECK", m.checks.places.length + (m.checks.places.length === 1 ? " place" : " places")]]
+      : []),
   ]);
   if (!renderer) {
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
@@ -158,6 +162,7 @@ function draw() {
         .lerp(palette[j + 1], u - j)
         .toArray(),
     );
+    if (marks?.length === d.length && marks[i]) colors.splice(-3, 3, 1, 0.16, 0.13);
     if (d[i] !== null) indices.push(i);
     if (col && row) {
       triangle(i - nx - 1, i - 1, i);
@@ -269,13 +274,31 @@ async function run() {
     if (data.type === "surface") {
       current = data;
       $("layer").replaceChildren(
-        ...data.summary.layers.map((key) => new Option(key, key)),
+        ...data.summary.layers.map(
+          (key) =>
+            new Option(key === "unmarked" ? "mean, marked hidden" : key, key),
+        ),
       );
       $("layer").value = data.summary.method;
       reset();
       draw();
+      const c = data.summary.checks;
       message(
-        "Research preview · No tide or datum correction. Hover for interpolated coordinates.",
+        [
+          ...data.summary.notes,
+          c?.places.length
+            ? "Red cells hold unusual depths. " +
+              c.marked_pings +
+              " of " +
+              c.pings +
+              " pings and " +
+              c.gaps +
+              " pauses to look at. Details are in checks.json."
+            : "",
+          "Research preview · No tide or datum correction. Hover for interpolated coordinates.",
+        ]
+          .filter(Boolean)
+          .join(" "),
       );
     } else {
       $("report").src = data.id + "/index.html";

@@ -42,7 +42,8 @@ def geographic(lat, lon):
     )
 
 
-def all_frames(buf):
+def all_pings(buf):
+    """Yield origin, detections, beam position 0-1 and (ms, head, east, north)."""
     data = read(buf)
     require(len({p[4:8] for p in data["P"] + data["X"]}) == 1)
     nav = np.array(
@@ -78,19 +79,24 @@ def all_frames(buf):
                 y + a * np.cos(h) - r * np.sin(h),
                 d + draft,
             ][keep],
+            (np.arange(k) / max(k, 1))[keep],
+            (t, struct.unpack_from("<H", rec, 14)[0], x, y),
         )
 
 
-def kmall_frames(buf):
+def all_frames(buf):
+    return (record[:2] for record in all_pings(buf))
+
+
+def kmall_pings(buf):
+    """Yield origin, detections, beam position 0-1 and (ms, fan, east, north)."""
     offset = 0
     tr = None
     fmt = "<2H1f6B1H11f2h2B1H1I3f2H1f2H6f4B"
     while offset < len(buf):
         start = offset
         require(start + 20 <= len(buf))
-        size, kind, version, _, _, _sec, _ns = struct.unpack_from(
-            "<I4sBBHII", buf, start
-        )
+        size, kind, version, _, _, sec, ns = struct.unpack_from("<I4sBBHII", buf, start)
         offset += size
         require(
             size >= 24
@@ -134,4 +140,18 @@ def kmall_frames(buf):
         v = a[(a["kind"] == 0) & (a["method"] > 0)]
         x, y = tr.transform(lon + v["lon"].astype(float), lat + v["lat"].astype(float))
         d = v["z"].astype(float) - fields[38]
-        yield origin, np.c_[x, y, d][np.isfinite(x + y + d) & (d > 0)]
+        keep = np.isfinite(x + y + d) & (d > 0)
+        # Dual-swath and multi-fan records view different strips of seabed.
+        fan, along = buf[start + 29], buf[start + 31]
+        beam = np.flatnonzero((a["kind"] == 0) & (a["method"] > 0)) / max(rx[1], 1)
+        east, north = tr.transform(lon, lat)
+        yield (
+            origin,
+            np.c_[x, y, d][keep],
+            beam[keep],
+            (sec * 1000 + ns // 1000000, fan * 256 + along, east, north),
+        )
+
+
+def kmall_frames(buf):
+    return (record[:2] for record in kmall_pings(buf))

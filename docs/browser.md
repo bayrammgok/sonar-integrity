@@ -2,6 +2,8 @@
 
 [Open the explorer](https://bayrammgok.github.io/sonar-integrity/). Start with the NOAA example or set cell size and open a trusted survey line. Change spacing and choose Rebuild grid to compare resolutions. The file stays in browser memory. The page fetches static assets from GitHub Pages. Adaptive fitting on local files and imaging audits additionally run Pyodide 0.29.3 from jsDelivr in a worker. These features require network access and trust in the hosting and runtime providers. No survey content is sent to a processing service. For restricted surveys use a reviewed local checkout instead of a hosted page.
 
+The [recording check](checks.md) marks unusual depths in red and pauses in amber. If a survey is too large for the chosen cell size, the page picks the next size that fits and says so. If a line is too dense for Adaptive local, it shows Cell mean.
+
 ## Scope
 
 The browser implements the [Studio cell mean workflow](studio.md#bottom-detections) for single-day ALL P/XYZ88, unpartitioned KMALL MRZ 0/2/3 and unquoted UTF-8 CSV with header `x_m,y_m,depth_m,ping`. Use local east, north and positive depth in metres and nonnegative integer ping IDs. Binary limit 128 MiB, CSV 32 MiB. Memory requirements can exceed file size. Up to two million soundings, 180,000 cells and 4,096 cells per axis. No tide, sound-speed or vertical datum correction is applied.
@@ -10,7 +12,7 @@ Surface mode connects adjacent valid cell centres. Use Cells to inspect isolated
 
 ## Verification
 
-Install Studio 1.0.0 and Playwright, then run from this checkout:
+Install Studio 1.1.0 and Playwright, then run from this checkout:
 
 ~~~sh
 python -m playwright install chromium

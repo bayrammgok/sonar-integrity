@@ -5,7 +5,7 @@ import struct
 
 import numpy as np
 
-from . import kongsberg
+from . import checks, kongsberg
 from .terrain import compare_tile, from_origin, local
 
 
@@ -23,33 +23,91 @@ def demo():
     return np.c_[x.ravel(), y.ravel(), z.ravel(), y.ravel()]
 
 
-def load(path):
-    if path is None:
-        return demo(), None
-    if path.suffix.lower() == ".csv":
-        with path.open(encoding="utf-8-sig") as f:
-            if f.readline().strip() != "x_m,y_m,depth_m,ping":
-                raise ValueError("Expected CSV header x_m,y_m,depth_m,ping")
-            return np.loadtxt(
-                f, delimiter=",", ndmin=2, comments=None, max_rows=2000001
-            ), None
-    reader = {".all": kongsberg.all_frames, ".kmall": kongsberg.kmall_frames}[
+def fans(points):
+    """Give plain XYZ rows a ping index and a position inside each ping."""
+    if (
+        points.ndim != 2
+        or points.shape[1] != 4
+        or not np.isfinite(points).all()
+        or (points[:, 3] < 0).any()
+        or (points[:, 3] != np.floor(points[:, 3])).any()
+    ):
+        raise ValueError("Use finite values and nonnegative integer ping IDs.")
+    ids, ping, count = np.unique(points[:, 3], return_inverse=True, return_counts=True)
+    order = np.argsort(ping, kind="stable")
+    rank = np.empty(len(ping))
+    rank[order] = np.arange(len(ping)) - np.repeat(np.cumsum(count) - count, count)
+    return ping, rank / count[ping], np.zeros(len(ids), int)
+
+
+def load_line(path):
+    """Read detections, origin, and the beam, fan and track used for checks."""
+    if path is None or path.suffix.lower() == ".csv":
+        if path is None:
+            points = demo()
+        else:
+            with path.open(encoding="utf-8-sig") as f:
+                if f.readline().strip() != "x_m,y_m,depth_m,ping":
+                    raise ValueError("Expected CSV header x_m,y_m,depth_m,ping")
+                points = np.loadtxt(
+                    f, delimiter=",", ndmin=2, comments=None, max_rows=2000001
+                )
+        return points, None, None
+    reader = {".all": kongsberg.all_pings, ".kmall": kongsberg.kmall_pings}[
         path.suffix.lower()
     ]
-    groups = []
+    groups, beams, meta = [], [], []
     count = 0
     try:
-        for i, (origin, pts) in enumerate(reader(path.read_bytes())):
+        for i, (origin, pts, beam, info) in enumerate(reader(path.read_bytes())):
+            meta.append(info)
             if len(pts):
                 count += len(pts)
                 if count > 2000000:
                     raise ValueError("Split this line into smaller files.")
                 groups.append(np.c_[pts, np.full(len(pts), i)])
+                beams.append(beam)
     except (IndexError, struct.error, OverflowError) as exc:
         raise ValueError("Malformed Kongsberg datagram") from exc
     if not count:
         raise ValueError("No usable georeferenced bottom detections")
-    return np.vstack(groups), origin
+    track = [(t, east, north) for t, _, east, north in meta]
+    line = np.concatenate(beams), np.array([m[1] for m in meta]), track
+    return np.vstack(groups), origin, line
+
+
+def load(path):
+    return load_line(path)[:2]
+
+
+def inspect_line(points, line):
+    """Mark soundings and pings that deserve a second look."""
+    if line:
+        return checks.review(points, *line)
+    ping, beam, head = fans(points)
+    return checks.review(np.c_[points[:, :3], ping], beam, head)
+
+
+def fit_cell(points, cell, method):
+    """Coarsen the requested spacing only as far as the grid limits require."""
+    x, y = points[:, 0], points[:, 1]
+    limit = 16000 if method == "local" else 180000
+
+    def fits(h):
+        if not h > 0:
+            return True  # surface() reports invalid spacing
+        rows = np.floor((y.max() - y.min()) / h) + 1
+        cols = np.floor((x.max() - x.min()) / h) + 1
+        return max(rows, cols) <= 4096 and rows * cols <= limit
+
+    if fits(cell):
+        return cell
+    for power in range(-2, 5):
+        for step in (1, 1.5, 2, 3, 4, 5, 6, 8):
+            h = step * 10**power if power >= 0 else step / 10**-power
+            if cell < h <= 10000 and fits(h):
+                return h
+    return cell
 
 
 def surface(points, cell, method):
@@ -130,18 +188,54 @@ def surface(points, cell, method):
     return layers, left + cell / 2, top - cell / 2, cell
 
 
+def split(points, hidden, h, layers):
+    """Average the unmarked soundings and count the marked ones in each cell."""
+    shape = layers["mean"].shape
+    i = np.floor((points[:, 1].max() - points[:, 1]) / h).astype(np.int64)
+    j = np.floor((points[:, 0] - points[:, 0].min()) / h).astype(np.int64)
+    count, total, marked = np.zeros(shape), np.zeros(shape), np.zeros(shape)
+    keep = ~hidden
+    np.add.at(count, (i[keep], j[keep]), 1)
+    np.add.at(total, (i[keep], j[keep]), points[keep, 2])
+    np.add.at(marked, (i[hidden], j[hidden]), 1)
+    marked[np.isnan(layers["mean"])] = np.nan
+    mean = np.divide(total, count, out=np.full(shape, np.nan), where=count > 0)
+    return mean, marked
+
+
 def reconstruct(path, out, cell, method):
-    pts, origin = load(path)
-    layers, x, y, h = surface(pts, cell, method)
+    pts, origin, line = load_line(path)
+    notes = []
+    asked = cell
+    if method != "balanced":
+        cell = fit_cell(pts, cell, method)
+    try:
+        layers, x, y, h = surface(pts, cell, method)
+    except ValueError as exc:
+        if method != "local" or not str(exc).startswith("Use Mean"):
+            raise
+        # Too dense for the slow fit at any useful spacing. Show the plain grid.
+        method = "mean"
+        cell = fit_cell(pts, asked, method)
+        layers, x, y, h = surface(pts, cell, method)
+        notes.append("This line is too dense for Adaptive local. Showing Cell mean.")
+    if cell != asked:
+        notes.append(f"The area is too large for {asked:g} m cells. Using {cell:g} m.")
+    review = None
+    if method != "balanced":
+        hidden, review = inspect_line(pts, line)
+        layers["unmarked"], layers["marked"] = split(pts, hidden, h, layers)
     a = layers[method]
     i, j = np.where(np.isfinite(a))
     out.mkdir()
-    cols = [x + j * h, y - i * h] + [v[i, j] for v in layers.values()]
+    extra = {"unmarked", "marked"}
+    table = {k: v for k, v in layers.items() if k not in extra}
+    cols = [x + j * h, y - i * h] + [v[i, j] for v in table.values()]
     np.savetxt(
         out / "surface.csv",
         np.column_stack(cols),
         delimiter=",",
-        header="x_m,y_m," + ",".join(k + "_m" for k in layers),
+        header="x_m,y_m," + ",".join(k + "_m" for k in table),
         comments="",
         fmt="%.10g",
     )
@@ -150,6 +244,8 @@ def reconstruct(path, out, cell, method):
         "origin_lat_lon": origin,
         "method": method,
         "cell_m": h,
+        "requested_cell_m": asked,
+        "notes": notes,
         "x0": x,
         "y0": y,
         "shape": a.shape,
@@ -157,11 +253,14 @@ def reconstruct(path, out, cell, method):
         "occupied": len(i),
         "minimum": float(np.nanmin(a)),
         "maximum": float(np.nanmax(a)),
-        "layers": list(layers),
+        "layers": [k for k in layers if k != "marked"],
         "depth": "metres positive down; no datum correction",
     }
     (out / "survey.json").write_text(json.dumps(meta, allow_nan=False, indent=2))
     np.savez_compressed(out / "grids.npz", **layers)
+    if review:
+        (out / "checks.json").write_text(json.dumps(review, allow_nan=False, indent=1))
+        meta["checks"] = review
     return meta, {
         k: np.where(np.isfinite(v), np.round(v, 5), None).ravel().tolist()
         for k, v in layers.items()

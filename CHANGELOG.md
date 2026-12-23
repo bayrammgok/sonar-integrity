@@ -1,3 +1,10 @@
+# 1.1.0
+
+- Mark sudden depth changes, unstable stretches and pauses on the seabed map. Step through them, hide them and save a report. See the [method, tests and limits](docs/checks.md).
+- Add sonar-check to scan a folder of survey lines.
+- Open large areas by choosing a cell size that fits, and dense lines by falling back to Cell mean.
+- Add a raw example from Greenland to the browser explorer.
+
 # 1.0.0
 
 - Launch a local browser workspace with sonar-studio. Includes synthetic examples, file selection and ZIP exports.
