@@ -115,7 +115,7 @@ The first three samples have median 45. Lowering 45 by five counts still meets t
 
 ## Citing Sonar Integrity
 
-Gök, B. (2026). *Sonar Integrity* (Version 1.1.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25484405](https://doi.org/10.5281/zenodo.25484405)
+Gök, B. (2026). *Sonar Integrity* (Version 1.1.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25579881](https://doi.org/10.5281/zenodo.25579881)
 
 Use [CITATION.cff](CITATION.cff) for the stable package. If you used the browser workspace or a source checkout, record its exact revision separately. The [research guide](docs/research.md) includes BibTeX, dataset provenance, input checksums and a reproducible validation workflow.
 

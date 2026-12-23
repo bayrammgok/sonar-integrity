@@ -9,8 +9,9 @@ authors:
   - family-names: Gök
     given-names: Bayram
 version: "1.1.0"
-doi: "10.5281/zenodo.25484405"
+doi: "10.5281/zenodo.25579881"
 date-released: "2026-12-23"
+commit: 68c73abf5d32dde903bb77210a36c7749dd93669
 repository-code: https://github.com/bayrammgok/sonar-integrity
 url: https://github.com/bayrammgok/sonar-integrity/releases/tag/v1.1.0
 license: MIT
