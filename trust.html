@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'" />
+  <title>What it finds and what it misses, Sonar Integrity</title>
+  <meta name="description" content="Test results of the Sonar Integrity sounding check on 105 survey lines, with the errors it missed." />
+  <link rel="icon" href="icon.svg" />
+  <link rel="stylesheet" href="trust.css?v=1" />
+</head>
+<body>
+  <header><a href="index.html" id="logo" aria-label="Sonar Integrity, start page"></a><a href="index.html" class="button">Open the tool</a></header>
+  <main>
+    <section class="lead">
+      <h1>What it finds, and what it misses.</h1>
+      <p>We ran Sonar Integrity on <b id="lines"></b> survey lines that NOAA had already cleaned, and compared its marks with the soundings that were rejected there. None of these lines was used to set the rules.</p>
+    </section>
+
+    <section aria-labelledby="sizes">
+      <h2 id="sizes">The larger the error, the more likely it is marked</h2>
+      <p>Out of 100 rejected soundings of each size. In 1,000 m of water, 5% is 50 m.</p>
+      <div id="found"></div>
+      <p class="note">The check is made for depths that clearly do not fit. Small errors need another tool or an editor.</p>
+    </section>
+
+    <section aria-labelledby="spread">
+      <h2 id="spread">It changes from survey to survey</h2>
+      <p>Each circle is one line with at least 10 large errors. The bar is the result of the whole group.</p>
+      <figure id="groups"></figure>
+      <p class="note" id="worst"></p>
+    </section>
+
+    <section aria-labelledby="wrong" class="two">
+      <div><h2 id="wrong">How often editors disagree</h2>
+        <p class="big" id="agree"></p><p id="agreeText"></p></div>
+      <div><h2>How much good seabed it marks</h2>
+        <p class="big" id="kept"></p><p id="keptText"></p></div>
+    </section>
+
+    <section aria-labelledby="blind">
+      <h2 id="blind">Where you should not rely on it</h2>
+      <dl>
+        <div><dt>Reefs, wrecks and cliffs</dt><dd>Real seabed can be marked. On coral banks, 3.2% of the good soundings on slopes above 10° were marked in one group of lines and 6.2% in another. On the worst line it was a third. The limit we had set was 1%, so this test failed.</dd></div>
+        <div><dt>Errors that stay the same</dt><dd>A wrong sound speed or draft shifts the whole line and looks normal. Compare it with a second line over the same seabed.</dd></div>
+        <div><dt>Long bad stretches</dt><dd>After about ten bad pings in a row, the wrong depth becomes the usual one. The middle of the stretch can stay unmarked.</dd></div>
+        <div><dt>Shallow water</dt><dd>On 35 lines from two surveys, 79 of 89 large errors were marked, measured against the published map. That is too few to expect the same elsewhere.</dd></div>
+        <div><dt>Navigation and charts</dt><dd>Do not use the result for either. No tide or datum correction is applied.</dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="dropped">
+      <h2 id="dropped">Changes that failed their test</h2>
+      <p>The conditions were written down before each test. A change that missed one was not added.</p>
+      <dl>
+        <div><dt>Learning from the editors</dt><dd>Decision trees found 15 points more in the first test, but also marked more good soundings. In the second test the gain was 2 points where 5 were needed.</dd></div>
+        <div><dt>A gentler rule on slopes</dt><dd>It halved the wrong marks on reefs, but lost 1.501 points of the errors of 2% or more. The limit was 1.5.</dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="repeat">
+      <h2 id="repeat">Repeat it yourself</h2>
+      <p>The recordings and the edited versions are public. The list holds the file names, their SHA-256 and the count of every line. One line is a 5 MB download, the group of 8 is 200 MB.</p>
+      <pre><code>python tools/noaa_exam.py noaa-data
+python tools/noaa_exam.py noaa-data unseen</code></pre>
+      <p><a href="https://github.com/bayrammgok/sonar-integrity/blob/main/tools/noaa_exam.csv">List of lines and counts</a><a href="https://github.com/bayrammgok/sonar-integrity/blob/main/docs/checks.md">Method and all tests</a></p>
+    </section>
+
+    <section aria-labelledby="read" class="fine">
+      <h2 id="read">How to read these numbers</h2>
+      <ul>
+        <li>A rejected sounding is the opinion of an editor or a filter, not a measured error. Some rejections may be wrong, and so may some kept soundings.</li>
+        <li>The size of an error is its distance from the median of the kept soundings around it.</li>
+        <li>Soundings that the sonar itself had marked invalid are left out.</li>
+        <li>The lines come from ships that send their data to NOAA, most of them in deep water. Your sonar and seabed may give other numbers.</li>
+        <li>Four more lines were drawn but could not be compared. In two the beams of the raw and the edited file do not match, in one the pings do not match, and one has no usable soundings.</li>
+      </ul>
+      <p id="made"></p>
+    </section>
+  </main>
+  <script src="brand.js?v=1"></script>
+  <script src="about.js?v=1"></script>
+  <script src="trust.js?v=1"></script>
+</body>
+</html>

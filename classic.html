@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
+  />
+  <link rel="icon" href="data:," /><title>
+    Sonar Integrity Studio · Multibeam explorer
+  </title>
+  <link rel="stylesheet" href="style.css?v=10" />
+  <header>
+    <svg viewBox="0 0 48 38" width="36" aria-hidden="true">
+      <path
+        d="M3 8Q24 39 45 8M6 19Q24 43 42 19M12 31Q24 41 36 31"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="3"
+      />
+      <circle cx="24" cy="9" r="5" fill="currentColor" />
+    </svg>
+    <strong>Sonar Integrity</strong><span class="label">STUDIO</span
+    ><span class="privacy">● &nbsp; Local processing</span>
+    <a class="switch" href="imaging.html?v=4">Imaging audit ↗</a>
+    <button id="guide">Field guide</button>
+  </header>
+  <main>
+    <aside>
+      <div class="source">
+        <small>EXAMPLE</small
+        ><select id="sample" aria-label="Example">
+          <option value="greenland">Raw line, Greenland</option>
+          <option value="noaa">Clean line, NOAA</option>
+          <option value="local" hidden disabled>Your file</option>
+        </select>
+      </div>
+      <button id="open">
+        <svg
+          width="26"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+        >
+          <path d="M3 15v5h18v-5M12 16V3M6 9l6-6 6 6" /></svg
+        >Open sonar file<span>Drop .all, .kmall, .gsf or .csv here</span>
+      </button>
+      <input type="file" id="file" accept=".all,.kmall,.gsf,.csv" hidden />
+      <label
+        >Cell size (m)<input
+          id="cell"
+          type="number"
+          min=".01"
+          max="10000"
+          step="any"
+          placeholder="Auto"
+      /></label>
+      <label
+        >Estimator<select id="estimator">
+          <option value="mean">Cell mean</option>
+          <option value="local">Adaptive local</option>
+        </select></label
+      >
+      <button id="abort" hidden>Cancel analysis</button>
+      <button id="rerun" hidden>Rebuild grid</button>
+      <p id="message" role="status">Files stay on this device.</p>
+      <div id="check" hidden>
+        <hr />
+        <small>RECORDING CHECK</small>
+        <h2 id="verdict"></h2>
+        <p id="verdictText"></p>
+        <p class="key">
+          <i class="look"></i>Look again <i class="pause"></i>Pause
+        </p>
+        <label
+          ><span
+            ><input type="checkbox" id="hide" /> Hide marked soundings</span
+          ></label
+        >
+        <button id="report">↓ &nbsp; Save check report</button>
+        <div id="shapes" hidden>
+          <p id="shapeText" role="status"></p>
+          <button id="nextShape">Next shape →</button>
+          <button id="compare">Compare with a cleaned file</button>
+          <input type="file" id="cleaned" accept=".gsf,.xyz,.txt,.csv" hidden />
+          <button id="comparePass">Compare with another pass</button>
+          <input type="file" id="pass" accept=".all,.kmall,.gsf,.csv" hidden />
+          <p id="passText" role="status"></p>
+        </div>
+        <div id="soundings" hidden>
+          <small>CORRECT THE MARKS</small>
+          <p id="picked" role="status"></p>
+          <label
+            >Brush<select id="brush">
+              <option value="0">1 cell</option>
+              <option value="1">3 × 3 cells</option>
+              <option value="4">9 × 9 cells</option>
+              <option value="12">25 × 25 cells</option>
+            </select></label
+          >
+          <div class="decide">
+            <button id="good">Good, unmark</button
+            ><button id="bad">Bad, mark</button>
+          </div>
+          <button id="undo">↺ &nbsp; Undo</button>
+          <p id="changed" role="status"></p>
+          <button id="saveClean">↓ &nbsp; Save clean soundings (.xyz)</button>
+          <button id="saveMarked">↓ &nbsp; Save marked soundings (.csv)</button>
+          <button id="saveChanges">↓ &nbsp; Save my changes (.csv)</button>
+        </div>
+      </div>
+      <hr />
+      <small>SURVEY OVERVIEW</small>
+      <h2 id="name">FA2806.all</h2>
+      <div id="origin">NOAA Kluster · Example</div>
+      <dl>
+        <dt>Soundings</dt>
+        <dd id="count"></dd>
+        <dt>Occupied cells</dt>
+        <dd id="occupied"></dd>
+        <dt>Grid spacing</dt>
+        <dd id="spacing"></dd>
+        <dt>Depth range</dt>
+        <dd id="range"></dd>
+      </dl>
+      <label
+        >Colour<select id="color">
+          <option value="depth_m">Depth</option>
+          <option value="residual_m">Residual scale</option>
+          <option value="spread_m">Model spread</option>
+        </select></label
+      >
+      <div id="meaning"></div>
+      <div class="ramp"></div>
+      <div class="ticks"><span id="low"></span><span id="high"></span></div>
+      <hr />
+      <small>DISPLAY</small>
+      <label
+        >Vertical scale<select id="scale">
+          <option value="1">1× true</option>
+          <option value="3">3×</option>
+          <option value="6" selected>6×</option>
+          <option value="10">10×</option>
+        </select></label
+      >
+      <label
+        >Geometry<select id="mode">
+          <option value="solid">Surface</option>
+          <option value="point">Cells</option>
+        </select></label
+      >
+      <label
+        ><span><input type="checkbox" id="lines" /> Contours (m)</span
+        ><input id="interval" min="0.001" type="number" step="any" value="1"
+      /></label>
+      <div id="contourMessage"></div>
+      <button id="export">↓ &nbsp; Export grid JSON</button>
+      <p>
+        Research preview · No tide or datum correction. Do not use for
+        navigation.
+      </p>
+    </aside>
+    <article>
+      <section>
+        <div class="heading">
+          <div>
+            <small id="tag">BATHYMETRY</small>
+            <h1>Seafloor explorer</h1>
+          </div>
+          <div class="controls">
+            <button id="orbit" aria-pressed="true">3D</button
+            ><button id="plan" aria-pressed="false">Plan</button
+            ><button id="measure" aria-pressed="false">Measure</button
+            ><button id="reset">Reset ↺</button>
+          </div>
+        </div>
+        <div
+          id="map"
+          tabindex="0"
+          aria-label="Depth surface. Drag or use arrow keys to rotate. Use plus and minus to zoom. Select a sounding to inspect its grid cell."
+        ></div>
+        <output id="distance"></output>
+        <div id="tip" hidden></div>
+        <div id="loading" role="status">Loading survey…</div>
+        <div class="zoom">
+          <button aria-label="Zoom in" id="plus">+</button
+          ><button aria-label="Zoom out" id="minus">−</button>
+        </div>
+        <div class="base">
+          <span id="bar"></span
+          ><span id="help"
+            >Drag to orbit &nbsp; / &nbsp; Scroll to zoom &nbsp; / &nbsp; Select
+            a cell</span
+          >
+        </div>
+      </section>
+      <div id="along" hidden>
+        <div>
+          <small>ALONG THE LINE</small>
+          <button id="next">Next place →</button>
+        </div>
+        <div>
+          <canvas
+            id="strip"
+            width="1200"
+            height="110"
+            role="img"
+            aria-label="Median depth of every ping in recording order. Red pings need a look. Amber lines are pauses."
+          ></canvas>
+          <p id="place" role="status"></p>
+        </div>
+      </div>
+      <footer>
+        <div>
+          <small>EAST–WEST SECTION</small>
+          <h2 id="readout">Depth profile</h2>
+          <label for="row">Northing <output id="north"></output></label>
+          <input type="range" id="row" min="0" max="210" value="185" />
+          <button id="download">↓ &nbsp; Section CSV</button>
+        </div>
+        <canvas
+          id="chart"
+          width="1200"
+          height="300"
+          aria-label="Depth in metres, positive down"
+        ></canvas>
+      </footer>
+    </article>
+  </main>
+  <dialog id="info">
+    <form method="dialog"><button>Close ×</button></form>
+    <h2>Field guide</h2>
+    <p>
+      <b>What is this?</b> A ship measures the seabed with sound. Sometimes the
+      sonar loses the bottom and records a depth that is not there, or stops
+      for a moment. This page opens such a recording, draws the seabed and
+      marks the places to check before you trust the map.
+    </p>
+    <p>
+      <b>Red</b> means a depth stands out from the soundings around it, differs
+      from nearby pings by more than 10%, or that nearby pings disagree with
+      each other. <b>Amber</b> means the sonar
+      sent no ping for at least a second and three times its usual interval.
+      These are places to look at, not proven errors. A wreck or a cliff can
+      turn red. Many errors below about 5% of the depth, and errors that
+      stay the same along the line, are not detected. Hide marked soundings changes
+      the picture only. Your file is never edited.
+    </p>
+    <p>
+      Adaptive local uses four robust fits and ping-group validation. Example: a
+      precomputed 5 m NOAA grid. Own file: 250,000 soundings, 16,000 cells and
+      1,500 soundings per cell. Unsupported cells remain empty. For single-fan
+      surveys with sequential ping IDs. Residual scale and model spread are
+      diagnostics, not total uncertainty.
+    </p>
+    <p>
+      Measure uses cell centres and true depths regardless of display
+      exaggeration. Positive depth change goes down. Contours interpolate
+      displayed triangles. Advanced processing loads Pyodide from jsDelivr; use
+      a trusted network and trusted files.
+    </p>
+    <p>
+      Open a single survey line. The page picks a cell size that suits how far
+      apart the soundings are. Type your own and choose Rebuild grid to compare. Use larger cells for
+      wider areas. Each occupied cell shows the mean of its detections. Switch
+      to Cells to see isolated observations. Click a cell to inspect its
+      east–west section, or move the northing slider. Empty cells are omitted
+      from CSV.
+    </p>
+    <p>
+      ALL requires increasing P navigation and XYZ88 on one day. Pings outside
+      the navigation interval are skipped. KMALL requires unpartitioned MRZ 0, 2
+      or 3. GSF requires version 3, and rejected soundings are left out. Coordinates are east and north from the first position using WGS84.
+      CSV requires local metres, positive depth and integer ping IDs.
+    </p>
+    <pre>
+x_m,y_m,depth_m,ping
+0,0,12.1,0
+2,0,12.2,0
+0,2,12.3,1
+2,2,12.5,1</pre
+    >
+    <p>
+      256 MiB binary or 32 MiB CSV. Up to 2 million detections, 180,000 cells
+      and 4,096 per axis. Use trusted files. Exports can contain location data.
+      This viewer does not convert imaging sonar intensity to depth.
+    </p>
+    <a
+      href="https://github.com/noaa-ocs-hydrography/kluster/blob/b6667cbc5ed8a565528130dee41c9fcbe1d2117a/tests/resources/0009_20170523_181119_FA2806.all"
+      >NOAA sample</a
+    >
+    ·
+    <a href="https://doi.org/10.5285/543cbcd8-4e2c-4927-a91e-52d42e75cfb4"
+      >Greenland data</a
+    >: Inall et al. (2026), NERC EDS UK Polar Data Centre,
+    <a
+      href="http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+      >Open Government Licence v3.0</a
+    >, gridded at 3 m ·
+    <a href="Three-LICENSE.txt">Three.js</a> ·
+    <a href="GeographicLib-LICENSE.txt">GeographicLib</a>
+  </dialog>
+  <script src="three.min.js"></script>
+  <script src="layers.js"></script>
+  <script src="cues.js?v=8"></script>
+  <script src="app.js?v=10"></script>
+  <script src="edit.js?v=10"></script>
+  <script src="open.js?v=17"></script>
+</html>

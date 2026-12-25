@@ -1,277 +1,202 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="referrer" content="no-referrer" />
-  <meta
-    http-equiv="Content-Security-Policy"
-    content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
-  />
-  <link rel="icon" href="data:," /><title>
-    Sonar Integrity Studio · Multibeam explorer
-  </title>
-  <link rel="stylesheet" href="style.css?v=4" />
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'" />
+<title>Sonar Integrity</title>
+<link rel="icon" href="icon.svg" />
+<link rel="stylesheet" href="studio.css?v=1" />
+<body class="home">
+  <svg hidden>
+    <symbol id="i-whole" viewBox="0 0 20 20"><path d="M10 2.5l6.5 3.7v7.6L10 17.5l-6.5-3.7V6.2zM3.7 6.3L10 10l6.3-3.7M10 10v7.3" /></symbol>
+    <symbol id="i-top" viewBox="0 0 20 20"><path d="M4 4h12v12H4zM4 10h12M10 4v12" /></symbol>
+    <symbol id="i-raw" viewBox="0 0 20 20"><path d="M4 6h.01M8 4.5h.01M12 6.5h.01M16 5h.01M5 10.5h.01M9 9.5h.01M13 11h.01M16.5 10h.01M4 15h.01M8 14h.01M12 15.5h.01M16 14.5h.01" class="fat" /></symbol>
+    <symbol id="i-cut" viewBox="0 0 20 20"><circle cx="4.5" cy="15.5" r="2" /><circle cx="15.5" cy="4.5" r="2" /><path d="M6 14L14 6" /></symbol>
+    <symbol id="i-layers" viewBox="0 0 20 20"><path d="M10 3l7 3.7-7 3.7-7-3.7zM3 10.2l7 3.7 7-3.7M3 13.6l7 3.7 7-3.7" /></symbol>
+    <symbol id="i-errors" viewBox="0 0 20 20"><path d="M10 2.5v15M2 14l1.8-6 1.7 5L7.5 6M12.5 11.5c1.5-1.6 3.5-1.6 5.5 0" /></symbol>
+    <symbol id="i-play" viewBox="0 0 20 20"><path d="M6.5 4l9.5 6-9.5 6z" /></symbol>
+    <symbol id="i-stop" viewBox="0 0 20 20"><path d="M7 4.5v11M13 4.5v11" class="fat" /></symbol>
+    <symbol id="i-focus" viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" /></symbol>
+    <symbol id="i-undo" viewBox="0 0 20 20"><path d="M7.5 4L4 7.5 7.5 11M4.5 7.5H12a4 4 0 0 1 0 8H8" /></symbol>
+    <symbol id="i-redo" viewBox="0 0 20 20"><path d="M12.5 4L16 7.5 12.5 11M15.5 7.5H8a4 4 0 0 0 0 8h4" /></symbol>
+    <symbol id="i-left" viewBox="0 0 20 20"><path d="M12 4.5L6.5 10l5.5 5.5" /></symbol>
+    <symbol id="i-right" viewBox="0 0 20 20"><path d="M8 4.5L13.5 10 8 15.5" /></symbol>
+    <symbol id="i-folder" viewBox="0 0 20 20"><path d="M2.5 15.5v-11h5l2 2.5h8v8.5z" /></symbol>
+    <symbol id="i-more" viewBox="0 0 20 20"><path d="M4 10h.01M10 10h.01M16 10h.01" class="fat" /></symbol>
+    <symbol id="i-file" viewBox="0 0 20 20"><path d="M10 13.5V4M6 7.5L10 3.5l4 4M3.5 13v3.5h13V13" /></symbol>
+  </svg>
+  <div id="stage" role="img" aria-label="Seabed model of the open line. Every place to check is also in the list."></div>
+  <div id="halos" class="work" aria-hidden="true"></div>
+  <div id="curtain" class="work" role="slider" tabindex="0" aria-label="Map with the errors on the left, without them on the right" aria-valuemin="0" aria-valuemax="100" hidden><span>Before</span><i><svg viewBox="0 0 20 20"><path d="M7.5 6L3.5 10l4 4M12.5 6l4 4-4 4" /></svg></i><span>After</span></div>
+  <div id="pin" aria-hidden="true" hidden><i></i><div><b></b><span></span></div></div>
+
+  <section id="start">
+    <h1>See which soundings need a second look.</h1>
+    <p>Open a multibeam recording. Sonar Integrity shows where a depth does not fit the seabed around it, and why.</p>
+    <div class="ways">
+      <button id="choose"><svg><use href="#i-file" /></svg><b>Open a recording</b><span>Choose or drop a .all, .kmall, .gsf or .csv file. It stays on your computer.</span></button>
+      <button id="chooseFolder"><svg><use href="#i-folder" /></svg><b>Check a whole folder</b><span>Finds which recordings to look at first. Nothing is uploaded.</span></button>
+      <button id="try"><svg><use href="#i-whole" /></svg><b>Explore a real example</b><span>2 km of seabed from the ship Nautilus, with 129 places to check.</span></button>
+    </div>
+    <p id="fault" role="alert" hidden></p>
+    <button id="resume" class="b" hidden>Back to the folder</button>
+    <a id="trust" href="trust.html">What it finds and what it misses</a>
+    <div id="recent" hidden><h2>Go on where you stopped</h2><ul></ul></div>
+  </section>
+
   <header>
-    <svg viewBox="0 0 48 38" width="36" aria-hidden="true">
-      <path
-        d="M3 8Q24 39 45 8M6 19Q24 43 42 19M12 31Q24 41 36 31"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="3"
-      />
-      <circle cx="24" cy="9" r="5" fill="currentColor" />
-    </svg>
-    <strong>Sonar Integrity</strong><span class="label">STUDIO</span
-    ><span class="privacy">● &nbsp; Local processing</span>
-    <a class="switch" href="imaging.html?v=4">Imaging audit ↗</a>
-    <button id="guide">Field guide</button>
+    <button class="logo" id="home" title="Start page"></button>
+    <button class="b work" id="back" hidden><svg><use href="#i-left" /></svg>Folder</button>
+    <button class="b work" id="drawer">Places</button>
+    <span id="file" class="work"></span>
+    <span class="gap"></span>
+    <button class="b icon work" id="undo" data-tip="Undo  Z" aria-label="Undo" disabled><svg><use href="#i-undo" /></svg></button>
+    <button class="b icon work" id="redo" data-tip="Redo  Shift Z" aria-label="Redo" disabled><svg><use href="#i-redo" /></svg></button>
+    <button class="b main work" id="save">Save results</button>
+    <button class="b icon" id="more" aria-label="More" aria-expanded="false" aria-controls="menu"><svg><use href="#i-more" /></svg></button>
   </header>
-  <main>
-    <aside>
-      <div class="source">
-        <small>EXAMPLE</small
-        ><select id="sample" aria-label="Example">
-          <option value="greenland">Raw line, Greenland</option>
-          <option value="noaa">Clean line, NOAA</option>
-        </select>
-      </div>
-      <button id="open">
-        <svg
-          width="26"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-        >
-          <path d="M3 15v5h18v-5M12 16V3M6 9l6-6 6 6" /></svg
-        >Open sonar file<span>Drop .all, .kmall or .csv here</span>
-      </button>
-      <input type="file" id="file" accept=".all,.kmall,.csv" hidden />
-      <label
-        >Cell size (m)<input
-          id="cell"
-          type="number"
-          min=".01"
-          max="10000"
-          step="any"
-          value="2"
-      /></label>
-      <label
-        >Estimator<select id="estimator">
-          <option value="mean">Cell mean</option>
-          <option value="local">Adaptive local</option>
-        </select></label
-      >
-      <button id="abort" hidden>Cancel analysis</button>
-      <button id="rerun" hidden>Rebuild grid</button>
-      <p id="message" role="status">Files stay on this device.</p>
-      <div id="check" hidden>
-        <hr />
-        <small>RECORDING CHECK</small>
-        <h2 id="verdict"></h2>
-        <p id="verdictText"></p>
-        <p class="key">
-          <i class="look"></i>Look again <i class="pause"></i>Pause
-        </p>
-        <label
-          ><span
-            ><input type="checkbox" id="hide" /> Hide marked soundings</span
-          ></label
-        >
-        <button id="report">↓ &nbsp; Save check report</button>
-      </div>
-      <hr />
-      <small>SURVEY OVERVIEW</small>
-      <h2 id="name">FA2806.all</h2>
-      <div id="origin">NOAA Kluster · Example</div>
-      <dl>
-        <dt>Soundings</dt>
-        <dd id="count"></dd>
-        <dt>Occupied cells</dt>
-        <dd id="occupied"></dd>
-        <dt>Grid spacing</dt>
-        <dd id="spacing"></dd>
-        <dt>Depth range</dt>
-        <dd id="range"></dd>
-      </dl>
-      <label
-        >Colour<select id="color">
-          <option value="depth_m">Depth</option>
-          <option value="residual_m">Residual scale</option>
-          <option value="spread_m">Model spread</option>
-        </select></label
-      >
-      <div id="meaning"></div>
-      <div class="ramp"></div>
-      <div class="ticks"><span id="low"></span><span id="high"></span></div>
-      <hr />
-      <small>DISPLAY</small>
-      <label
-        >Vertical scale<select id="scale">
-          <option value="1">1× true</option>
-          <option value="3">3×</option>
-          <option value="6" selected>6×</option>
-          <option value="10">10×</option>
-        </select></label
-      >
-      <label
-        >Geometry<select id="mode">
-          <option value="solid">Surface</option>
-          <option value="point">Cells</option>
-        </select></label
-      >
-      <label
-        ><span><input type="checkbox" id="lines" /> Contours (m)</span
-        ><input id="interval" min="0.001" type="number" step="any" value="1"
-      /></label>
-      <div id="contourMessage"></div>
-      <button id="export">↓ &nbsp; Export grid JSON</button>
-      <p>
-        Research preview · No tide or datum correction. Do not use for
-        navigation.
-      </p>
-    </aside>
-    <article>
-      <section>
-        <div class="heading">
-          <div>
-            <small id="tag">BATHYMETRY</small>
-            <h1>Seafloor explorer</h1>
-          </div>
-          <div class="controls">
-            <button id="orbit" aria-pressed="true">3D</button
-            ><button id="plan" aria-pressed="false">Plan</button
-            ><button id="measure" aria-pressed="false">Measure</button
-            ><button id="reset">Reset ↺</button>
-          </div>
-        </div>
-        <div
-          id="map"
-          tabindex="0"
-          aria-label="Depth surface. Drag or use arrow keys to rotate. Use plus and minus to zoom. Select a sounding to inspect its grid cell."
-        ></div>
-        <output id="distance"></output>
-        <div id="tip" hidden></div>
-        <div id="loading" role="status">Loading survey…</div>
-        <div class="zoom">
-          <button aria-label="Zoom in" id="plus">+</button
-          ><button aria-label="Zoom out" id="minus">−</button>
-        </div>
-        <div class="base">
-          <span id="bar"></span
-          ><span id="help"
-            >Drag to orbit &nbsp; / &nbsp; Scroll to zoom &nbsp; / &nbsp; Select
-            a cell</span
-          >
-        </div>
-      </section>
-      <div id="along" hidden>
-        <div>
-          <small>ALONG THE LINE</small>
-          <button id="next">Next place →</button>
-        </div>
-        <div>
-          <canvas
-            id="strip"
-            width="1200"
-            height="110"
-            role="img"
-            aria-label="Median depth of every ping in recording order. Red pings need a look. Amber lines are pauses."
-          ></canvas>
-          <p id="place" role="status"></p>
-        </div>
-      </div>
-      <footer>
-        <div>
-          <small>EAST–WEST SECTION</small>
-          <h2 id="readout">Depth profile</h2>
-          <label for="row">Northing <output id="north"></output></label>
-          <input type="range" id="row" min="0" max="210" value="185" />
-          <button id="download">↓ &nbsp; Section CSV</button>
-        </div>
-        <canvas
-          id="chart"
-          width="1200"
-          height="300"
-          aria-label="Depth in metres, positive down"
-        ></canvas>
-      </footer>
-    </article>
+
+  <main id="survey" aria-label="Folder">
+    <section class="panel">
+      <div class="folderTop"><h1 id="folderTitle"></h1><p id="folderSub" role="status"></p><progress id="folderBar" max="1"></progress>
+        <div><button class="b main" id="folderSave">Save as a table</button><button class="b" id="folderClose">Close folder</button></div></div>
+      <ol id="folderList"></ol>
+    </section>
+    <section class="panel chart"><h2>Where the ship sailed</h2><svg id="tracks" role="img" aria-label="Tracks of the recordings. Each one is also in the list."></svg><p id="tracksEmpty">Tracks appear here while the recordings are checked.</p>
+      <div class="key"><span class="first">Look first</span><span class="some">Large differences</span><span class="quiet">Little to check</span></div></section>
   </main>
-  <dialog id="info">
-    <form method="dialog"><button>Close ×</button></form>
-    <h2>Field guide</h2>
-    <p>
-      <b>What is this?</b> A ship measures the seabed with sound. Sometimes the
-      sonar loses the bottom and records a depth that is not there, or stops
-      for a moment. This page opens such a recording, draws the seabed and
-      marks the places to check before you trust the map.
-    </p>
-    <p>
-      <b>Red</b> means the depth differs from nearby pings by more than 10%, or
-      that nearby pings disagree with each other. <b>Amber</b> means the sonar
-      sent no ping for at least a second and three times its usual interval.
-      These are places to look at, not proven errors. A wreck or a cliff can
-      turn red. Errors below about 10% of the depth, and errors that stay
-      the same along the line, are not detected. Hide marked soundings changes
-      the picture only. Your file is never edited.
-    </p>
-    <p>
-      Adaptive local uses four robust fits and ping-group validation. Example: a
-      precomputed 5 m NOAA grid. Own file: 250,000 soundings, 16,000 cells and
-      1,500 soundings per cell. Unsupported cells remain empty. For single-fan
-      surveys with sequential ping IDs. Residual scale and model spread are
-      diagnostics, not total uncertainty.
-    </p>
-    <p>
-      Measure uses cell centres and true depths regardless of display
-      exaggeration. Positive depth change goes down. Contours interpolate
-      displayed triangles. Advanced processing loads Pyodide from jsDelivr; use
-      a trusted network and trusted files.
-    </p>
-    <p>
-      Set the grid spacing, then open a single survey line. Use larger cells for
-      wider areas. Each occupied cell shows the mean of its detections. Switch
-      to Cells to see isolated observations. Click a cell to inspect its
-      east–west section, or move the northing slider. Empty cells are omitted
-      from CSV.
-    </p>
-    <p>
-      ALL requires increasing P navigation and XYZ88 on one day. Pings outside
-      the navigation interval are skipped. KMALL requires unpartitioned MRZ 0, 2
-      or 3. Coordinates are east and north from the first position using WGS84.
-      CSV requires local metres, positive depth and integer ping IDs.
-    </p>
-    <pre>
-x_m,y_m,depth_m,ping
-0,0,12.1,0
-2,0,12.2,0
-0,2,12.3,1
-2,2,12.5,1</pre
-    >
-    <p>
-      128 MiB binary or 32 MiB CSV. Up to 2 million detections, 180,000 cells
-      and 4,096 per axis. Use trusted files. Exports can contain location data.
-      This viewer does not convert imaging sonar intensity to depth.
-    </p>
-    <a
-      href="https://github.com/noaa-ocs-hydrography/kluster/blob/b6667cbc5ed8a565528130dee41c9fcbe1d2117a/tests/resources/0009_20170523_181119_FA2806.all"
-      >NOAA sample</a
-    >
-    ·
-    <a href="https://doi.org/10.5285/543cbcd8-4e2c-4927-a91e-52d42e75cfb4"
-      >Greenland data</a
-    >: Inall et al. (2026), NERC EDS UK Polar Data Centre,
-    <a
-      href="http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
-      >Open Government Licence v3.0</a
-    >, gridded at 3 m ·
-    <a href="Three-LICENSE.txt">Three.js</a> ·
-    <a href="GeographicLib-LICENSE.txt">GeographicLib</a>
+
+  <nav id="places" class="panel work" aria-label="Places to check">
+    <div class="top">
+      <button id="drawerClose" aria-label="Close the list">×</button>
+      <h1 id="verdict"></h1><p id="sub"></p>
+      <div id="bar"><i class="bad"></i><i class="good"></i><i class="seen"></i></div><div id="split"></div>
+    </div>
+    <div class="tabs" role="group" aria-label="Which places"><button id="todo">To check <b></b></button><button id="done">Done <b></b></button></div>
+    <div id="sizes" role="group" aria-label="Show places by size of the difference"></div>
+    <label class="order">Order<select id="order"><option value="share">Largest difference</option><option value="line">Along the line</option><option value="many">Most soundings</option></select></label>
+    <ol id="list"></ol>
+    <div id="all"><span id="allText"></span><button id="allGood">Seabed</button><button id="allBad">Errors</button></div>
+  </nav>
+
+  <aside id="now" class="panel work" aria-label="Place in view">
+    <div id="finish" hidden><b>Every place is checked</b><span id="finishText"></span><div><button class="b main" id="finishSave">Save results</button><button class="b" id="finishSee">Before and after</button><button class="b" id="nextFile" hidden>Next recording</button></div></div>
+    <div class="row"><span id="count"></span><span><button id="prev" aria-label="Previous place" data-tip="Previous  ←"><svg><use href="#i-left" /></svg></button><button id="next" aria-label="Next place" data-tip="Next  →"><svg><use href="#i-right" /></svg></button></span></div>
+    <h2 id="title"></h2>
+    <p id="text"></p>
+    <dl id="numbers"></dl>
+    <figure id="acrossBox"><figcaption>Across the line<span>same ping</span></figcaption><svg id="across" role="img" aria-label="Depths of the same ping around this place"></svg></figure>
+    <figure id="alongBox"><figcaption>Along the line<span>same beam, pings before and after</span></figcaption><svg id="along" role="img" aria-label="Depths of the same beam in the pings before and after"></svg></figure>
+    <div class="act" id="act">
+      <button id="good">It is seabed <kbd>K</kbd></button>
+      <button id="bad" class="bad">It is an error <kbd>X</kbd></button>
+      <button id="seen" class="one">Seen <kbd>K</kbd></button>
+    </div>
+  </aside>
+
+  <div id="legend" class="work"><span id="layerName"></span><i></i><div><span id="low"></span><span id="mid"></span><span id="high"></span></div></div>
+  <div id="where" class="work" aria-hidden="true"><div id="ruler"><span></span><i></i></div><div id="north"><svg viewBox="0 0 40 40"><path d="M20 5L26 21H14Z" class="lead" /><path d="M20 35L14 21H26Z" /></svg></div></div>
+  <div id="read" class="work" hidden></div>
+
+  <div id="tools" class="panel work" role="toolbar" aria-label="Map">
+    <button id="whole" data-tip="Whole line  W" aria-label="Whole line"><svg><use href="#i-whole" /></svg></button>
+    <button id="top" data-tip="From above  T" aria-label="From above"><svg><use href="#i-top" /></svg></button>
+    <button id="play" aria-pressed="false" data-tip="Fly along the line  P" aria-label="Fly along the line"><svg><use href="#i-play" /></svg></button>
+    <hr />
+    <button id="raw" aria-pressed="true" data-tip="Every sounding near the place  S" aria-label="Soundings"><svg><use href="#i-raw" /></svg></button>
+    <button id="errors" aria-pressed="false" data-tip="Before and after  E" aria-label="Before and after"><svg><use href="#i-errors" /></svg></button>
+    <button id="measure" aria-pressed="false" data-tip="Section between two points  M" aria-label="Section"><svg><use href="#i-cut" /></svg></button>
+    <hr />
+    <button id="layers" aria-expanded="false" aria-controls="look" data-tip="Colours and height  C" aria-label="Colours and height"><svg><use href="#i-layers" /></svg></button>
+    <button id="focus" aria-pressed="false" data-tip="Only the map  F" aria-label="Only the map"><svg><use href="#i-focus" /></svg></button>
+  </div>
+  <div id="look" class="panel" hidden>
+    <h3>Colour by</h3>
+    <div id="layerList" role="group" aria-label="Colour by"></div>
+    <h3>Depth colours</h3>
+    <div id="palettes" role="group" aria-label="Depth colours"></div>
+    <label class="slide">Height<input id="height" type="range" min="1" max="20" step="0.5" /><output id="times"></output></label>
+    <label class="pickline">Contour lines<select id="contours"><option value="auto">Auto</option><option value="0">Off</option><option value="0.5">0.5 m</option><option value="1">1 m</option><option value="2">2 m</option><option value="5">5 m</option><option value="10">10 m</option><option value="20">20 m</option><option value="50">50 m</option></select></label>
+    <form id="grid" class="pickline"><label for="cell">Cell size, m</label><input id="cell" type="number" min="0.01" max="10000" step="any" required /><button class="b">Rebuild</button></form>
+  </div>
+
+  <div id="tag" class="work" hidden></div>
+  <div id="length" class="work" hidden></div>
+
+  <footer class="panel work">
+    <div class="cap"><span id="stripName"></span>
+      <span id="kinds" class="tabs" role="group" aria-label="Drawing"><button id="profile">Depth</button><button id="beams">Every beam</button></span>
+      <span class="gap"></span><span id="facts"></span><button id="allPings" hidden>Show the whole line</button><button id="saveSection" hidden>Save section</button><button id="closeSection" hidden>Close</button></div>
+    <div class="plot"><canvas id="swath" hidden></canvas><svg id="strip" role="img" aria-label="Depth of every ping in recording order, with the places to check"></svg><i id="cursor" hidden></i><div id="hint" hidden></div></div>
+  </footer>
+
+  <div id="menu" class="panel" hidden>
+    <button id="openFile">Open another recording</button>
+    <button id="openDecisions">Open saved decisions<small>From another computer or person</small></button>
+    <hr class="line" />
+    <button id="cleaned" class="line">Compare with a cleaned file<small>Finds removed groups that may be real seabed</small></button>
+    <button id="pass" class="line">Compare with another line<small>Same seabed, measured twice</small></button>
+    <button id="picture" class="line">Save a picture</button>
+    <button id="again" class="line">Clear my decisions</button>
+    <hr />
+    <button id="night">Light view</button>
+    <button id="guide">How to read this</button>
+    <button id="showTour">Short tour<small>Three steps on a real line</small></button>
+    <a href="trust.html">What it finds and misses<small>Test results on 105 survey lines</small></a>
+    <a href="classic.html">Classic page<small>Adaptive grid and imaging sonar</small></a>
+  </div>
+
+  <div id="over" hidden><div>Drop a recording or a folder</div></div>
+  <div id="busy" class="panel" hidden role="status"><span id="step"></span><progress></progress><button id="abort">Cancel</button></div>
+  <div id="toast" role="status" hidden></div>
+  <section id="tour" aria-live="polite" aria-labelledby="tourTitle" hidden><h2 id="tourTitle"></h2><p id="tourText"></p><div><span id="tourStep"></span><button id="tourSkip">Skip</button><button id="tourNext"></button></div></section>
+
+  <dialog id="results">
+    <h2>Save results</h2>
+    <p id="left"></p>
+    <button class="choice" id="saveClean">Depths without the errors<small>XYZ text file. Marked soundings are left out</small></button>
+    <button class="choice" id="saveReport">Report<small>One page with the picture, the numbers and every place. Opens in a browser and prints</small></button>
+    <button class="choice" id="saveList">List of places<small>CSV with your decision for each place</small></button>
+    <button class="choice" id="saveDecisions">Your decisions<small>To go on later, on another computer, or to hand over. Opens with the same recording</small></button>
+    <button class="choice" id="saveMarked">Marked soundings<small>CSV with position, depth, ping and time</small></button>
+    <button class="choice" id="saveChanges">Your changes only<small>Soundings where you disagreed with the automatic marks</small></button>
+    <button class="close" id="shut">Close</button>
   </dialog>
+  <dialog id="help">
+    <h2>How to read this</h2>
+    <p>Orange means a depth does not fit the seabed that its neighbours show. It is a hint, not a proven error. A wreck or a cliff can turn orange. Small errors, and errors that stay the same along the line, are not found. <a href="trust.html">See the test results</a>.</p>
+    <dl>
+      <dt><kbd>K</kbd></dt><dd>It is seabed. The sounding goes back into the map</dd>
+      <dt><kbd>X</kbd></dt><dd>It is an error. It stays out</dd>
+      <dt><kbd>Z</kbd> <kbd>Shift Z</kbd></dt><dd>Undo, redo</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous or next place</dd>
+      <dt><kbd>W</kbd> <kbd>T</kbd></dt><dd>Whole line, from above</dd>
+      <dt><kbd>S</kbd> <kbd>E</kbd></dt><dd>Every sounding, before and after. Drag the curtain: left of it, the map has every marked sounding in it</dd>
+      <dt><kbd>P</kbd></dt><dd>Fly along the line. Click the strip below to jump</dd>
+      <dt><kbd>M</kbd> <kbd>C</kbd> <kbd>F</kbd></dt><dd>Section, colours, only the map</dd>
+      <dt>Click the seabed</dt><dd>Decide about soundings that were not marked. <kbd>[</kbd> <kbd>]</kbd> change the size of the area</dd>
+      <dt>Strip below</dt><dd>Scroll to zoom in, drag to move, click to go to a place</dd>
+      <dt>Drag</dt><dd>Turn. Hold Shift or the right button to slide</dd>
+    </dl>
+    <p>In a folder, recordings with 2% or more marked soundings, or with a bad part in 5% of the pings, come first. The levels are a choice: among 324 random lines from a public archive, about 1 in 18 had 2% or more marked. A recording lower in the list can still hold errors.</p>
+    <p>Your file is never changed. Your decisions are kept in this browser. Research software: no tide or datum correction, and not for navigation.</p>
+    <p>Example: NOAA Office of Ocean Exploration and Research, Nautilus cruise NA080, reduced to positions and depths. <a href="Three-LICENSE.txt">Three.js</a>, <a href="GeographicLib-LICENSE.txt">GeographicLib</a>.</p>
+    <button class="close">Close</button>
+  </dialog>
+  <input id="pick" type="file" accept=".all,.kmall,.gsf,.csv,.json" multiple hidden />
+  <input id="pickDecisions" type="file" accept=".json" hidden />
+  <input id="pickFolder" type="file" webkitdirectory hidden />
+  <input id="pickCleaned" type="file" accept=".gsf,.csv,.xyz,.txt" hidden />
+  <input id="pickPass" type="file" accept=".all,.kmall,.gsf,.csv" hidden />
   <script src="three.min.js"></script>
-  <script src="layers.js"></script>
-  <script src="cues.js"></script>
-  <script src="app.js?v=4"></script>
-  <script src="open.js?v=6"></script>
+  <script src="geographiclib-geodesic.min.js"></script>
+  <script src="brand.js?v=1"></script>
+  <script src="scene.js?v=1"></script>
+  <script src="edit.js?v=11"></script>
+  <script src="about.js?v=1"></script>
+  <script src="decisions.js?v=1"></script>
+  <script src="studio.js?v=1"></script>
+  <script src="survey.js?v=1"></script>
+  <script src="tour.js?v=1"></script>
+</body>
 </html>
