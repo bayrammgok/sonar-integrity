@@ -225,7 +225,7 @@ function beside(e, button, kind, finish) {
     id = request;
   e.target.value = "";
   if (!file) return;
-  const helper = new Worker("reader.js?v=16");
+  const helper = new Worker("reader.js?v=17");
   $(button).disabled = true;
   status("Comparing with " + file.name + "…");
   const done = (text, error) => {
@@ -256,7 +256,7 @@ function openFile(file) {
     return status("Cell size must be 0.01–10,000 m.", true);
   $("abort").hidden = false;
   status("Processing locally…");
-  const current = (worker = new Worker("reader.js?v=16"));
+  const current = (worker = new Worker("reader.js?v=17"));
   worker.onmessage = ({ data }) => {
     if (current !== worker) return;
     if (data.progress) return status(data.progress);
@@ -285,7 +285,7 @@ function saveSoundings(button, marked, first) {
   const file = active,
     mine = edits,
     version = edits.version(),
-    helper = new Worker("reader.js?v=16");
+    helper = new Worker("reader.js?v=17");
   button.disabled = true;
   status("Writing " + soundings.hidden.length.toLocaleString("en-US") + " soundings…");
   const done = (text, error) => {

@@ -96,7 +96,7 @@ function openFile(file, cell = null) {
   menu(false);
   $("fault").hidden = true;
   busy("Reading " + file.name);
-  const mine = (reader = new Worker("reader.js?v=16"));
+  const mine = (reader = new Worker("reader.js?v=17"));
   mine.onmessage = ({ data }) => {
     if (mine !== reader) return;
     if (data.progress) return busy(data.progress);
@@ -1346,7 +1346,7 @@ function save(blob, name) {
 }
 // Positions are converted in a worker so that a large file does not block the page.
 function write(marked, first, ending, done) {
-  const worker = new Worker("reader.js?v=16"), { file, soundings } = line,
+  const worker = new Worker("reader.js?v=17"), { file, soundings } = line,
     end = (text) => { worker.terminate(); toast(text); };
   toast("Writing the file", 60000);
   worker.onmessage = ({ data }) => {
@@ -1429,7 +1429,7 @@ function keepPicture(url) {
 }
 function compare(kind, file, finish) {
   if (!file) return;
-  const mine = line, worker = new Worker("reader.js?v=16");
+  const mine = line, worker = new Worker("reader.js?v=17");
   toast("Comparing with " + file.name, 60000);
   worker.onmessage = ({ data }) => {
     worker.terminate();
