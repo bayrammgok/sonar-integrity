@@ -131,8 +131,9 @@ class CheckLine(Tool):
     HELP = (
         "Draws the depth surface of one multibeam line and puts a red point on "
         "every sounding that disagrees with its neighbours. Opens Kongsberg ALL "
-        "and KMALL, GSF 3, and CSV with the header x_m,y_m,depth_m,ping. A CSV "
-        "has no position on Earth, so its layers have no coordinate system."
+        "and KMALL, GSF 3, Reson S7K logged by Teledyne PDS, and CSV with the "
+        "header x_m,y_m,depth_m,ping. A CSV has no position on Earth, so its "
+        "layers have no coordinate system. The recording itself is not changed."
     )
 
     def initAlgorithm(self, config=None):
@@ -174,7 +175,7 @@ class CheckLine(Tool):
             cell = self.parameterAsDouble(parameters, "CELL", context)
         try:
             if path.suffix.lower() not in survey.checks.KINDS:
-                raise ValueError("Use an ALL, KMALL, GSF or CSV recording.")
+                raise ValueError("Use an ALL, KMALL, GSF, S7K or CSV recording.")
             points, origin, line = survey.load_line(path)
             survey.validate(points)
             feedback.setProgress(30)
@@ -259,7 +260,8 @@ class ComparePasses(Tool):
         "Finds the lines in a folder that cover the same seabed and compares "
         "their depths. A red point means that the two passes differ by more than "
         "0.5% of the depth and more than 1 m, so at least one of them is shifted. "
-        "Check the tide first. Reads Kongsberg ALL and KMALL, and GSF 3."
+        "Check the tide first. Reads Kongsberg ALL and KMALL, GSF 3, and Reson S7K "
+        "logged by Teledyne PDS."
     )
 
     def initAlgorithm(self, config=None):
@@ -279,7 +281,9 @@ class ComparePasses(Tool):
         kinds = survey.checks.KINDS - {".csv"}
         files = sorted(p for p in folder.rglob("*") if p.suffix.lower() in kinds)
         if not files:
-            raise QgsProcessingException("No ALL, KMALL or GSF files in this folder.")
+            raise QgsProcessingException(
+                "No ALL, KMALL, GSF or S7K files in this folder."
+            )
         text, real = QMetaType.Type.QString, QMetaType.Type.Double
         fields = columns(
             first=text,

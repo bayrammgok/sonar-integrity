@@ -1,8 +1,11 @@
 """Pack the QGIS plugin with the parts of the package that it needs.
 
 Usage: python tools/build_qgis.py [FOLDER]
+
+The QGIS repository asks for a contact address. Set PLUGIN_EMAIL to add it.
 """
 
+import os
 import sys
 import tomllib
 import zipfile
@@ -20,6 +23,8 @@ def build(folder):
     package = ROOT / "src/sonar_integrity"
     files = {p.name: p.read_text("utf8") for p in (ROOT / "qgis").glob("*.*")}
     files["metadata.txt"] = files["metadata.txt"].replace("@VERSION@", version)
+    if email := os.environ.get("PLUGIN_EMAIL"):
+        files["metadata.txt"] += f"email={email}\n"
     files["LICENSE"] = (ROOT / "LICENSE").read_text("utf8")
     files["NOTICE.md"] = (ROOT / "NOTICE.md").read_text("utf8")
     files["core/__init__.py"] = (package / "__init__.py").read_text("utf8")

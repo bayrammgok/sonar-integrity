@@ -1,15 +1,23 @@
 [general]
 name=Sonar Integrity
 qgisMinimumVersion=3.44
-description=Check multibeam recordings and see doubtful soundings on the map
-about=Reads Kongsberg ALL and KMALL, GSF 3 and metric CSV lines. Draws the depth surface, marks soundings that disagree with their neighbours, and compares lines that cover the same seabed. Files stay on this computer. Marks are places to look at, not proven errors. Not for navigation or charting.
+description=Find the doubtful soundings in a multibeam line and see them on the map
+about=Sonar Integrity helps you decide where to look first in a multibeam survey line. It puts a red point on every sounding that does not fit the seabed around it, on top of the depth surface, in your own QGIS project.
+    Two tools, in the Plugins menu and in the Processing toolbox:
+    1. Check a sonar recording. Opens one line, draws its depth surface and marks the doubtful soundings with their depth, ping number and time.
+    2. Compare lines over the same seabed. Takes a folder, finds the lines that overlap and shows in red the pairs whose depths do not agree.
+    Opens Kongsberg ALL and KMALL, GSF 3, Reson S7K logged by Teledyne PDS, and CSV in metres.
+    Nothing is deleted or changed in your recordings, and no file leaves your computer. A mark is a place to look at, not a proven error. Small errors can be missed, and real seabed can be marked on steep ground. Not for navigation or charting.
+    How it was tested, with all results: https://bayrammgok.github.io/sonar-integrity/trust.html
+    Needs Python 3.11 or newer with NumPy, SciPy and pyproj. The QGIS 3.44 installer for Windows includes them. Tested with QGIS 3.44.15 on Windows. There is nothing else to install.
 version=@VERSION@
 author=Bayram Gök
 homepage=https://github.com/bayrammgok/sonar-integrity
 repository=https://github.com/bayrammgok/sonar-integrity
 tracker=https://github.com/bayrammgok/sonar-integrity/issues
 category=Raster
-tags=bathymetry,multibeam,sonar,hydrography,quality control
+tags=bathymetry,multibeam,sonar,hydrography,quality control,seabed,ocean mapping,outliers
 hasProcessingProvider=yes
 experimental=True
 icon=icon.svg
+changelog=1.3.0 First release in the QGIS plugin repository. Opens Kongsberg ALL and KMALL, GSF 3, Reson S7K logged by Teledyne PDS, and CSV.
