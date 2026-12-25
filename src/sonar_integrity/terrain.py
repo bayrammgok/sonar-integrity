@@ -250,7 +250,8 @@ def calibrate(ij, e, groups, shape):
         )
         t = (np.cumsum(np.sort(a, axis=-1)[..., ::-1], axis=-1) - 1) / np.arange(1, 6)
         w = np.maximum(a - t.max(-1, keepdims=True), 0)
-    assert np.allclose(w.sum(-1), 1)
+    if not np.allclose(w.sum(-1), 1):
+        raise ArithmeticError("The weights do not add up to 1.")
     return w, means, mass
 
 

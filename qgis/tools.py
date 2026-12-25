@@ -148,7 +148,7 @@ class CheckLine(Tool):
             QgsProcessingParameterNumber(
                 "CELL",
                 "Cell size in metres (empty: chosen from the soundings)",
-                QgsProcessingParameterNumber.Double,
+                QgsProcessingParameterNumber.Type.Double,
                 optional=True,
                 minValue=0.01,
                 maxValue=10000,
@@ -164,7 +164,7 @@ class CheckLine(Tool):
         )
         self.addParameter(
             QgsProcessingParameterFeatureSink(
-                "MARKED", "Marked soundings", QgsProcessing.TypeVectorPoint
+                "MARKED", "Marked soundings", QgsProcessing.SourceType.TypeVectorPoint
             )
         )
 
@@ -206,7 +206,7 @@ class CheckLine(Tool):
             "MARKED",
             context,
             fields,
-            QgsWkbTypes.Point,
+            QgsWkbTypes.Type.Point,
             WGS84 if origin else QgsCoordinateReferenceSystem(),
         )
         if sink is None:
@@ -221,7 +221,7 @@ class CheckLine(Tool):
             when = clock(line[2][int(ping)][0]) if line else None
             sink.addFeature(
                 feature(fields, a, b, round(float(depth), 3), int(ping), when),
-                QgsFeatureSink.FastInsert,
+                QgsFeatureSink.Flag.FastInsert,
             )
         style(context, marked, paint_marked)
         feedback.pushInfo(
@@ -267,12 +267,12 @@ class ComparePasses(Tool):
     def initAlgorithm(self, config=None):
         self.addParameter(
             QgsProcessingParameterFile(
-                "INPUT", "Survey folder", QgsProcessingParameterFile.Folder
+                "INPUT", "Survey folder", QgsProcessingParameterFile.Behavior.Folder
             )
         )
         self.addParameter(
             QgsProcessingParameterFeatureSink(
-                "PASSES", "Compared passes", QgsProcessing.TypeVectorPoint
+                "PASSES", "Compared passes", QgsProcessing.SourceType.TypeVectorPoint
             )
         )
 
@@ -295,7 +295,7 @@ class ComparePasses(Tool):
             cells=QMetaType.Type.Int,
         )
         sink, passes = self.parameterAsSink(
-            parameters, "PASSES", context, fields, QgsWkbTypes.Point, WGS84
+            parameters, "PASSES", context, fields, QgsWkbTypes.Type.Point, WGS84
         )
         if sink is None:
             raise QgsProcessingException(self.invalidSinkError(parameters, "PASSES"))

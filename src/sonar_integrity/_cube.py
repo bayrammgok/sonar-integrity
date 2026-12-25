@@ -198,7 +198,7 @@ class CubeParameters:
             with open(param_file, 'w') as outfile:
                 json.dump(self.__dict__, outfile)
                 print('New CubeParameters file written to {}'.format(param_file))
-        except:
+        except Exception:
             raise ValueError('CubeParameters: Unable to write new parameter file to {}'.format(param_file))
 
     def open_parameter_file(self, param_file: str):
@@ -206,7 +206,7 @@ class CubeParameters:
         with open(param_file, 'r') as infile:
             try:
                 data = json.load(infile)
-            except:
+            except Exception:
                 raise ValueError('CubeParameters: Unable to read data from {} as json'.format(param_file))
             for ky, val in data.items():
                 if ky in self.__dict__:
@@ -1283,7 +1283,8 @@ class CubeGrid:
         elif isinstance(northing, list):
             northing = np.array(northing)
 
-        assert depth.size == horizontal_uncertainty.size == vertical_uncertainty.size == easting.size == northing.size
+        if not depth.size == horizontal_uncertainty.size == vertical_uncertainty.size == easting.size == northing.size:
+            raise ValueError('CubeGrid: all inputs must have the same size')
         return depth, horizontal_uncertainty, vertical_uncertainty, easting, northing
 
     @property
