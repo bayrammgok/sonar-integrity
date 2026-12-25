@@ -159,9 +159,9 @@ NOAA [Kluster FA2806 sample](https://github.com/noaa-ocs-hydrography/kluster/blo
 
 ## Citing Sonar Integrity
 
-Gök, B. (2026). *Sonar Integrity* (Version 1.3.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25484405](https://doi.org/10.5281/zenodo.25484405)
+Gök, B. (2026). *Sonar Integrity* (Version 1.3.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25637742](https://doi.org/10.5281/zenodo.25637742)
 
-Use [CITATION.cff](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/CITATION.cff) for the stable package. If you used the browser workspace or a source checkout, record its exact revision separately. The [research guide](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/research.md) includes BibTeX, dataset provenance, input checksums and a reproducible validation workflow.
+Use [CITATION.cff](https://github.com/bayrammgok/sonar-integrity/blob/main/CITATION.cff) for the stable package. If you used the browser workspace or a source checkout, record its exact revision separately. The [research guide](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/research.md) includes BibTeX, dataset provenance, input checksums and a reproducible validation workflow.
 
 ## Development
 
