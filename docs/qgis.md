@@ -14,7 +14,7 @@ In QGIS choose *Plugins, Manage and Install Plugins, Install from ZIP* and open 
 
 ## Check a sonar recording
 
-Takes one ALL, KMALL, GSF 3 or metric CSV line and adds two layers:
+Takes one ALL, KMALL, GSF 3, S7K or metric CSV line and adds two layers:
 
 - **Depth surface**: mean depth in each cell, by default without the marked soundings. Light is shallow, dark is deep.
 - **Marked soundings**: a red point for every marked sounding, with depth, ping number and time of day.

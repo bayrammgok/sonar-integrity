@@ -29,7 +29,7 @@ KINDS = {
     ".mcap": "ros2",
     ".parquet": "sovis",
 }
-SURVEYS = {".csv", ".all", ".kmall", ".gsf"}
+SURVEYS = {".csv", ".all", ".kmall", ".gsf", ".s7k"}
 ASSETS = {
     "studio.html": "text/html; charset=utf-8",
     "three.min.js": "text/javascript",

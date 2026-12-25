@@ -45,9 +45,9 @@
           stroke-width="1.6"
         >
           <path d="M3 15v5h18v-5M12 16V3M6 9l6-6 6 6" /></svg
-        >Open sonar file<span>Drop .all, .kmall, .gsf or .csv here</span>
+        >Open sonar file<span>Drop .all, .kmall, .gsf, .s7k or .csv here</span>
       </button>
-      <input type="file" id="file" accept=".all,.kmall,.gsf,.csv" hidden />
+      <input type="file" id="file" accept=".all,.kmall,.gsf,.s7k,.csv" hidden />
       <label
         >Cell size (m)<input
           id="cell"
@@ -86,7 +86,7 @@
           <button id="compare">Compare with a cleaned file</button>
           <input type="file" id="cleaned" accept=".gsf,.xyz,.txt,.csv" hidden />
           <button id="comparePass">Compare with another pass</button>
-          <input type="file" id="pass" accept=".all,.kmall,.gsf,.csv" hidden />
+          <input type="file" id="pass" accept=".all,.kmall,.gsf,.s7k,.csv" hidden />
           <p id="passText" role="status"></p>
         </div>
         <div id="soundings" hidden>
@@ -272,7 +272,7 @@
     <p>
       ALL requires increasing P navigation and XYZ88 on one day. Pings outside
       the navigation interval are skipped. KMALL requires unpartitioned MRZ 0, 2
-      or 3. GSF requires version 3, and rejected soundings are left out. Coordinates are east and north from the first position using WGS84.
+      or 3. GSF requires version 3, and rejected soundings are left out. S7K requires a file logged by Teledyne PDS. Coordinates are east and north from the first position using WGS84.
       CSV requires local metres, positive depth and integer ping IDs.
     </p>
     <pre>
@@ -307,5 +307,5 @@ x_m,y_m,depth_m,ping
   <script src="cues.js?v=8"></script>
   <script src="app.js?v=10"></script>
   <script src="edit.js?v=10"></script>
-  <script src="open.js?v=17"></script>
+  <script src="open.js?v=18"></script>
 </html>

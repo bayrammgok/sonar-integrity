@@ -10,7 +10,7 @@ A place you have not checked keeps its automatic mark, so its soundings are left
 
 ## Check a folder
 
-**Check a whole folder** reads every ALL, KMALL and GSF recording and puts first those with 2% or more marked soundings, or with a marked part in 5% of the pings. These levels are a choice, not a proven limit. A recording lower in the list can still hold errors.
+**Check a whole folder** reads every ALL, KMALL, GSF and S7K recording and puts first those with 2% or more marked soundings, or with a marked part in 5% of the pings. These levels are a choice, not a proven limit. A recording lower in the list can still hold errors.
 
 ## Go on later or hand over
 
@@ -52,13 +52,13 @@ A cell can hold good and bad soundings together. The brush decides about all of 
 
 ## Scope
 
-The browser implements the [Studio cell mean workflow](studio.md#bottom-detections) for ALL P/XYZ88 (at most one midnight), unpartitioned KMALL MRZ 0/2/3, [GSF 3](studio.md#gsf) and unquoted UTF-8 CSV with header `x_m,y_m,depth_m,ping`. Use local east, north and positive depth in metres and nonnegative integer ping IDs. Binary limit 256 MiB, CSV 32 MiB. Memory requirements can exceed file size. Up to two million soundings, 180,000 cells and 4,096 cells per axis. No tide, sound-speed or vertical datum correction is applied.
+The browser implements the [Studio cell mean workflow](studio.md#bottom-detections) for ALL P/XYZ88 (at most one midnight), unpartitioned KMALL MRZ 0/2/3, [GSF 3](studio.md#gsf), [S7K logged by PDS](studio.md#s7k) and unquoted UTF-8 CSV with header `x_m,y_m,depth_m,ping`. Use local east, north and positive depth in metres and nonnegative integer ping IDs. Binary limit 256 MiB, CSV 32 MiB. Memory requirements can exceed file size. Up to two million soundings, 180,000 cells and 4,096 cells per axis. No tide, sound-speed or vertical datum correction is applied.
 
 Surface mode connects adjacent valid cell centres. Use Cells to inspect isolated cells. Vertical exaggeration affects display only. The section follows one row. CSV contains occupied cells only. Grid JSON retains gaps as null, input SHA-256 and georeferencing metadata. Rows run south from y0, columns east from x0, both in cell_m increments. Review location data before sharing.
 
 ## Verification
 
-Install Studio 1.2.0 and Playwright, then run from this checkout:
+Install Studio 1.3.0 and Playwright, then run from this checkout:
 
 ~~~sh
 python -m playwright install chromium

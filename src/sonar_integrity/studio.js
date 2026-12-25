@@ -21,7 +21,7 @@ function configure() {
     ? file.name.slice(file.name.lastIndexOf(".")).toLowerCase()
     : "";
   const survey = file
-    ? [".all", ".kmall", ".gsf", ".csv"].includes(ext)
+    ? [".all", ".kmall", ".gsf", ".s7k", ".csv"].includes(ext)
     : $("example").value === "survey";
   $("terrain").hidden = !survey;
   $("imaging").hidden = survey;

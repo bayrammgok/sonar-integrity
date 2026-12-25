@@ -1,7 +1,7 @@
 "use strict";
 // A folder of recordings: check each one, then show which to look at first.
 // Uses the same reader and the same rule as opening one file.
-const BINARY = /\.(all|kmall|gsf)$/i,
+const BINARY = /\.(all|kmall|gsf|s7k)$/i,
   MANY_MARKED = 0.02, // share of marked soundings from which a recording comes first
   BAD_PINGS = 0.05, // or share of pings with a marked part, as in the command line tool
   GROUPS = [
@@ -26,7 +26,7 @@ async function openFiles(files, name = "") {
   const [, problem] = await bring(name ? saved.filter((f) => /\.decisions\.json$/i.test(f.name)) : saved, !name);
   if (problem && !name) return fail(problem);
   if (all.length === 1 && !name) return openFile(all[0]);
-  if (!known.length) return fail("No .all, .kmall or .gsf recordings here.");
+  if (!known.length) return fail("No .all, .kmall, .gsf or .s7k recordings here.");
   closeFolder();
   known.sort((a, b) => (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name, "en", { numeric: true }));
   folder = { name: name || known[0].webkitRelativePath?.split("/")[0] || "", items: known.map((file) => ({ file })), others: given.length - known.length - saved.filter((f) => /\.decisions\.json$/i.test(f.name)).length, workers: new Map() };
@@ -76,7 +76,7 @@ function read(mine, item) {
     if (error) item.error = error;
     if (item.error || item.found) item.busy = false;
   };
-  const first = new Worker("reader.js?v=16");
+  const first = new Worker("reader.js?v=17");
   mine.workers.set(first, item);
   first.onerror = () => (end(first, "Cannot read this file."), mine === folder && scan());
   first.onmessage = ({ data }) => {

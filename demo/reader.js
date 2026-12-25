@@ -8,6 +8,7 @@ importScripts("cleaning.js?v=10");
 importScripts("overlap.js?v=3");
 importScripts("older.js?v=1");
 importScripts("gsf.js?v=4");
+importScripts("s7k.js?v=1");
 importScripts("export.js?v=9");
 const rad = Math.PI / 180;
 function check(test, message = "Invalid or unsupported Kongsberg datagram") {
@@ -201,6 +202,21 @@ function parse(buffer, ext, h, adaptive) {
         const r = p.across[j],
           a = p.along[j];
         if (p.good(j)) add(x + a * s + r * c, y + a * c - r * s, p.depth[j]);
+      }
+    }
+  } else if (ext === "s7k") {
+    for (const p of s7kPings(buffer)) {
+      const [x, y] = project(p.lat, p.lon),
+        c = Math.cos(p.heading - turn),
+        s = Math.sin(p.heading - turn);
+      group++;
+      heads.push(p.head);
+      track.push([p.time, x, y]);
+      for (let j = 0; j < p.beams; j++) {
+        beam = j / p.beams;
+        const r = p.across(j),
+          a = p.along(j);
+        if (p.good(j)) add(x + a * s + r * c, y + a * c - r * s, p.depth(j));
       }
     }
   } else {
@@ -454,8 +470,8 @@ onmessage = async ({ data: { file, h, adaptive, soundings, marked, first, cleane
     if (pass) file = pass;
     const ext = file.name.split(".").pop().toLowerCase();
     check(
-      ["all", "kmall", "gsf", "csv"].includes(ext),
-      "Open an ALL, KMALL, GSF or CSV file.",
+      ["all", "kmall", "gsf", "s7k", "csv"].includes(ext),
+      "Open an ALL, KMALL, GSF, S7K or CSV file.",
     );
     check(
       file.size <= 256 * 1024 ** 2 &&

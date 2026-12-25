@@ -9,7 +9,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CORE = ["_cube", "checks", "cleaning", "export", "gsf", "kongsberg"]
+CORE = ["_cube", "checks", "cleaning", "export", "gsf", "kongsberg", "s7k"]
 CORE += ["overlap", "survey", "terrain"]
 NAME = "sonar_integrity_qgis"
 

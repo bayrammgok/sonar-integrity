@@ -10,7 +10,7 @@ const worker = {
   self: {}, TextDecoder, geodesic: require("../demo/geographiclib-geodesic.min.js"),
   importScripts(name) {
     const file = name.split("?")[0];
-    if (["checks.js", "cleaning.js", "overlap.js", "older.js", "gsf.js", "export.js"].includes(file)) vm.runInContext(demo(file), worker);
+    if (["checks.js", "cleaning.js", "overlap.js", "older.js", "gsf.js", "s7k.js", "export.js"].includes(file)) vm.runInContext(demo(file), worker);
   },
 };
 vm.createContext(worker);

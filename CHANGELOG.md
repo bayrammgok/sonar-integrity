@@ -1,5 +1,6 @@
-# Unreleased
+# 1.3.0
 
+- Open Teledyne Reson S7K files logged by Teledyne PDS, on the browser page, in Studio and with `sonar-check`. See the [supported parts](docs/studio.md#s7k).
 - Compare the rule with simpler rules and a CUBE surface on the same 105 lines: `python tools/noaa_report.py`.
 
 # 1.2.0

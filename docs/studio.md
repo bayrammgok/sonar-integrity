@@ -32,6 +32,14 @@ Generic Sensor Format version 3, uncompressed. Only the swath ping records are r
 
 The reader was compared with the raw ALL recordings of 198 edited NOAA lines, format versions 3.04 to 3.09, at 3.85 million soundings. In the middle line half of the depths agree within 0.002% and 99% within 0.012%. Some lines differ by up to 0.5%, or a few metres, because the depths were calculated again after the survey.
 
+### S7K
+
+Teledyne Reson s7k files that were logged by Teledyne PDS. PDS stores the depth, across-track and along-track distance of every beam next to the raw detections (record 7027). These values are used as they are. Beams without a detection, and beams that failed the brightness or colinearity test of the sonar, are left out. A dual-head sonar counts as two fans.
+
+Files that hold only raw ranges and angles are refused, because their depths need the sonar mounting and the sound speed profile. Export such a line as GSF instead.
+
+The reader was compared with the [CIDCO MBES-lib](https://github.com/CIDCO-dev/MBES-lib) parser on its three sample files with depths, from 2014, 2017 and 2018: the same number of accepted detections in all 1,229 pings that both read, and positions within 3 mm. Depths calculated again from the raw range, angle and sound speed differ by at most 0.7% of the depth, and across-track distances by at most 1.8% (95% of the beams of the middle ping, after removing one constant offset and one roll angle per ping). Other Reson models and other logging software are not tested.
+
 | Mode | Input | Output |
 |---|---|---|
 | Cell mean | Up to 2 million observations, 180,000 cells, 4,096 per axis | Mean of detections in each occupied cell |

@@ -25,7 +25,7 @@ WIDE = 12  # beams on each side that show the usual scatter
 FLOOR = 0.001  # smallest scatter assumed, as a fraction of depth
 CYCLE = 0.25  # part of the steps that must be long before they count as usual
 SPARSE = 8  # most empty cells per sounding before a line counts as irregular
-KINDS = {".all", ".kmall", ".gsf", ".csv"}
+KINDS = {".all", ".kmall", ".gsf", ".s7k", ".csv"}
 ALERT = 0.05  # marked part of a recording that deserves attention during a survey
 SETTLE = 10  # seconds without a change before a new file counts as complete
 STRAY = 8  # scatters away from the neighbours before a sounding is marked
@@ -503,7 +503,7 @@ def main(argv=None):
         return watch(args.paths, args.clean)
     files = recordings(args.paths, args.clean)
     if not files:
-        parser.error("no .all, .kmall, .gsf or .csv files found")
+        parser.error("no .all, .kmall, .gsf, .s7k or .csv files found")
     if args.overlap:
         return overlaps(files, args.csv)
     if args.clean:

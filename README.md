@@ -1,4 +1,4 @@
-[![Sonar Integrity. See which soundings need a second look. A strip of seabed in 3D with orange dots on depths that do not fit.](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/v1.2.0/docs/banner.webp)](https://bayrammgok.github.io/sonar-integrity/)
+[![Sonar Integrity. See which soundings need a second look. A strip of seabed in 3D with orange dots on depths that do not fit.](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/v1.3.0/docs/banner.webp)](https://bayrammgok.github.io/sonar-integrity/)
 
 # Sonar Integrity
 
@@ -6,7 +6,7 @@
 [![PyPI](https://img.shields.io/pypi/v/sonar-integrity?color=09776e)](https://pypi.org/project/sonar-integrity/)
 [![DOI for all versions](https://zenodo.org/badge/DOI/10.5281/zenodo.25484405.svg)](https://doi.org/10.5281/zenodo.25484405)
 [![Python 3.11–3.13 tested](https://img.shields.io/badge/tested_Python-3.11–3.13-335673)](https://github.com/bayrammgok/sonar-integrity/actions/workflows/tests.yml)
-[![MIT license](https://img.shields.io/badge/license-MIT-475569)](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/LICENSE)
+[![MIT license](https://img.shields.io/badge/license-MIT-475569)](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/LICENSE)
 
 **Check a sonar recording before you trust the map.**
 
@@ -22,21 +22,21 @@ No recording at hand? Choose **Explore a real example** on the start page.
 
 **Shows the places to check, the largest first.** Orange dots are depths that do not fit the seabed around them.
 
-![The workspace. A list of 129 places on the left, the seabed in 3D in the middle, one place in detail on the right and the whole line below.](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/v1.2.0/docs/browser.webp)
+![The workspace. A list of 129 places on the left, the seabed in 3D in the middle, one place in detail on the right and the whole line below.](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/v1.3.0/docs/browser.webp)
 
 **Explains each one.** See how far a depth is from the pings and beams around it. Then decide: seabed or error.
 
-![Close-up of one place. The depth is 153.4 m where the seabed around it is at 135.4 m, 18 m deeper.](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/v1.2.0/docs/place.webp)
+![Close-up of one place. The depth is 153.4 m where the seabed around it is at 135.4 m, 18 m deeper.](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/v1.3.0/docs/place.webp)
 
 **Flies along the line,** so you see the whole recording in a few seconds.
 
-![Animation. A flight along the recorded line, with the current ping as a white line across the seabed.](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/v1.2.0/docs/flight.webp)
+![Animation. A flight along the recorded line, with the current ping as a white line across the seabed.](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/v1.3.0/docs/flight.webp)
 
 **Sorts a whole folder.** Find out which recordings to open first.
 
-![Five recordings of one survey in a list, with the share of marked soundings and a map of where the ship sailed.](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/v1.2.0/docs/folder.webp)
+![Five recordings of one survey in a list, with the share of marked soundings and a map of where the ship sailed.](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/v1.3.0/docs/folder.webp)
 
-Compare the map before and after, then save the depths, a report or [your decisions](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/browser.md#go-on-later-or-hand-over) to go on elsewhere. The original recording is only read, never changed.
+Compare the map before and after, then save the depths, a report or [your decisions](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/browser.md#go-on-later-or-hand-over) to go on elsewhere. The original recording is only read, never changed.
 
 <sub>These pictures show unedited recordings of E/V Nautilus, 2017. Data: NOAA Office of Ocean Exploration and Research.</sub>
 
@@ -59,7 +59,7 @@ It also marked 0.16% of the soundings that the editors had kept. So it finds mos
 | 32, second set | 78% | 56% | 0.07% |
 | 33, drawn at random | 71% | 43% | 0.14% |
 
-A mark means look again, not delete. On reefs and other steep ground it can mark [real seabed](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/checks.md#shallow-water). [How the check works, all tests and limits](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/checks.md) · [The same results as a page](https://bayrammgok.github.io/sonar-integrity/trust.html)
+A mark means look again, not delete. On reefs and other steep ground it can mark [real seabed](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/checks.md#shallow-water). [How the check works, all tests and limits](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/checks.md) · [The same results as a page](https://bayrammgok.github.io/sonar-integrity/trust.html)
 
 Simpler rules and a CUBE surface were run on the same lines. A plainer rule did as well, and CUBE found more but marked more good soundings: [the comparison](https://github.com/bayrammgok/sonar-integrity/blob/main/docs/checks.md#compared-with-other-methods).
 
@@ -74,10 +74,10 @@ python tools/noaa_exam.py noaa-data
 The [browser page](https://bayrammgok.github.io/sonar-integrity/) needs no installation. For scripts, whole surveys and larger files, use Python 3.11 to 3.13:
 
 ```sh
-python -m pip install sonar-integrity==1.2.0
+python -m pip install sonar-integrity==1.3.0
 ```
 
-**Check a folder.** This lists every line with unusual depths or pauses. With `--clean` it also writes the unmarked soundings as XYZ, and [the marked ones apart](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/checks.md#take-the-result-to-other-software).
+**Check a folder.** This lists every line with unusual depths or pauses. With `--clean` it also writes the unmarked soundings as XYZ, and [the marked ones apart](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/checks.md#take-the-result-to-other-software).
 
 ```sh
 sonar-check survey-folder --csv result.csv --clean cleaned
@@ -85,30 +85,30 @@ sonar-check survey-folder --csv result.csv --clean cleaned
 
 | Add | To |
 |---|---|
-| `--watch` | check each new recording [while the survey runs](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/checks.md#check-while-the-survey-runs) |
-| `--overlap` | [compare lines over the same seabed](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/checks.md#compare-passes-over-the-same-seabed) and find a steady shift that one line cannot show |
-| `--cleaned line.gsf` | list places where [cleaning may have removed real seabed](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/checks.md#check-a-cleaned-file) |
+| `--watch` | check each new recording [while the survey runs](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/checks.md#check-while-the-survey-runs) |
+| `--overlap` | [compare lines over the same seabed](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/checks.md#compare-passes-over-the-same-seabed) and find a steady shift that one line cannot show |
+| `--cleaned line.gsf` | list places where [cleaning may have removed real seabed](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/checks.md#check-a-cleaned-file) |
 
-The [QGIS plugin](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/qgis.md) draws the surface and the marks on your map.
+The [QGIS plugin](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/qgis.md) draws the surface and the marks on your map.
 
 **Start Studio,** the desktop workspace for files up to 1 GiB, terrain models and imaging sonar. With [uv](https://docs.astral.sh/uv/) you can skip the installation:
 
 ```sh
-uvx --python 3.12 --from sonar-integrity==1.2.0 sonar-studio
+uvx --python 3.12 --from sonar-integrity==1.3.0 sonar-studio
 ```
 
-Two built-in examples work without a recording. If no browser opens, run `sonar-studio --no-browser` and visit the printed address. Press Ctrl+C to stop. [Studio guide](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/studio.md)
+Two built-in examples work without a recording. If no browser opens, run `sonar-studio --no-browser` and visit the printed address. Press Ctrl+C to stop. [Studio guide](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/studio.md)
 
 ## Supported files
 
 | What you have | Where to start | What you get |
 |---|---|---|
-| Kongsberg ALL (P + XYZ88), supported KMALL MRZ, GSF 3, or metric XYZ + ping CSV | [Survey](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/studio.md#bottom-detections) · start with Cell mean | 3D preview, surface CSV, NPZ grids and survey metadata |
-| Polar intensity arrays | [NumPy NPZ or HDF5](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/arrays.md) · check which row is nearest | Ping timeline, threshold comparison, HTML, CSV and JSON |
-| ROS 1 OculusPing, SOVIS Parquet, or [ROS 2 MCAP / DB3](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/ros2.md) with a supported image topic | [Imaging audit](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/audit.md) · confirm range scale and row order | Ping-level diagnostics and optional [derived segments](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/repair.md) |
-| Multi-file bags, ARIS frame directories or clock comparisons | [Audit CLI](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/audit.md) · [Clock analysis](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/clocks.md) | Batch diagnostics or timing comparisons |
+| Kongsberg ALL (P + XYZ88), supported KMALL MRZ, GSF 3, Reson S7K logged by PDS, or metric XYZ + ping CSV | [Survey](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/studio.md#bottom-detections) · start with Cell mean | 3D preview, surface CSV, NPZ grids and survey metadata |
+| Polar intensity arrays | [NumPy NPZ or HDF5](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/arrays.md) · check which row is nearest | Ping timeline, threshold comparison, HTML, CSV and JSON |
+| ROS 1 OculusPing, SOVIS Parquet, or [ROS 2 MCAP / DB3](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/ros2.md) with a supported image topic | [Imaging audit](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/audit.md) · confirm range scale and row order | Ping-level diagnostics and optional [derived segments](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/repair.md) |
+| Multi-file bags, ARIS frame directories or clock comparisons | [Audit CLI](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/audit.md) · [Clock analysis](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/clocks.md) | Batch diagnostics or timing comparisons |
 
-The browser page opens recordings up to 256 MiB. Processing can need much more memory than the size of the file. [Browser limits and data handling](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/browser.md)
+The browser page opens recordings up to 256 MiB. Processing can need much more memory than the size of the file. [Browser limits and data handling](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/browser.md)
 
 > **Research use only.** Depths are taken as the sonar recorded them. No new sound-speed correction, dynamic tides or vertical datum transformation is applied. Do not use them for navigation, charting or safety decisions.
 
@@ -133,7 +133,7 @@ assert (bins.item(), margin.item()) == (1, 6)
 
 The first three samples have median 45. Lowering 45 by five counts still meets the threshold of 40. Lowering it by six removes the detection. The margin measures sensitivity in intensity counts. A stable echo can still be wrong.
 
-[Detector definition and proof](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/method.md) · [Replay scripts and notebook example](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/replay.md) · [Reference CSV](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/results.csv)
+[Detector definition and proof](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/method.md) · [Replay scripts and notebook example](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/replay.md) · [Reference CSV](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/results.csv)
 
 </details>
 
@@ -142,16 +142,16 @@ The first three samples have median 45. Lowering 45 by five counts still meets t
 
 | Question | Observation | Evidence |
 |---|---|---|
-| Do high-margin picks persist? | Across 1,493 pings on three tracks, exact margin had the lowest next-ping change rate among three rankings at 75% retention. Results depend strongly on row order. | [Replay comparison](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/replay.md) |
-| Does filtering improve navigation? | At stride five, position RMSE fell on one track and rose on two. Gyro conditioning helped, but the extra benefit of reliability weighting varied. | [Navigation](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/navigation.md) · [Fusion](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/fusion.md) · [Rotation](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/search.md) · [Transfer](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/transfer.md) |
-| Which surface model wins? | The local plane had the lowest RMSE at Monroe Lake B and BathyCube at Monroe City Lake. Neither comparison establishes absolute depth accuracy. | [Shared QA points and limitations](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/validation.md) |
+| Do high-margin picks persist? | Across 1,493 pings on three tracks, exact margin had the lowest next-ping change rate among three rankings at 75% retention. Results depend strongly on row order. | [Replay comparison](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/replay.md) |
+| Does filtering improve navigation? | At stride five, position RMSE fell on one track and rose on two. Gyro conditioning helped, but the extra benefit of reliability weighting varied. | [Navigation](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/navigation.md) · [Fusion](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/fusion.md) · [Rotation](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/search.md) · [Transfer](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/transfer.md) |
+| Which surface model wins? | The local plane had the lowest RMSE at Monroe Lake B and BathyCube at Monroe City Lake. Neither comparison establishes absolute depth accuracy. | [Shared QA points and limitations](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/validation.md) |
 
 </details>
 
 <details>
 <summary>Studio with a real survey strip</summary>
 
-![NOAA FA2806 in Studio. A narrow survey strip rises toward the upper end. Empty cells remain visible at both ends.](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/v1.2.0/docs/noaa-fa2806.png)
+![NOAA FA2806 in Studio. A narrow survey strip rises toward the upper end. Empty cells remain visible at both ends.](https://raw.githubusercontent.com/bayrammgok/sonar-integrity/v1.3.0/docs/noaa-fa2806.png)
 
 NOAA [Kluster FA2806 sample](https://github.com/noaa-ocs-hydrography/kluster/blob/master/tests/resources/0009_20170523_181119_FA2806.all), 78,133 detections on a 2 m grid, 3× display exaggeration. Open the same file in Studio at 2 m spacing. The exported ZIP includes the settings and the input SHA-256 in `run.json`, so a colleague can repeat the analysis. To rebuild the grid on the classic page, run `python tools/build_demo.py PATH_TO_ALL` in a source checkout.
 
@@ -159,9 +159,9 @@ NOAA [Kluster FA2806 sample](https://github.com/noaa-ocs-hydrography/kluster/blo
 
 ## Citing Sonar Integrity
 
-Gök, B. (2026). *Sonar Integrity* (Version 1.2.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25636200](https://doi.org/10.5281/zenodo.25636200)
+Gök, B. (2026). *Sonar Integrity* (Version 1.3.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25484405](https://doi.org/10.5281/zenodo.25484405)
 
-Use [CITATION.cff](https://github.com/bayrammgok/sonar-integrity/blob/main/CITATION.cff) for the stable package. If you used the browser workspace or a source checkout, record its exact revision separately. The [research guide](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/research.md) includes BibTeX, dataset provenance, input checksums and a reproducible validation workflow.
+Use [CITATION.cff](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/CITATION.cff) for the stable package. If you used the browser workspace or a source checkout, record its exact revision separately. The [research guide](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/research.md) includes BibTeX, dataset provenance, input checksums and a reproducible validation workflow.
 
 ## Development
 
@@ -173,6 +173,6 @@ python -m pytest -q
 ruff check .
 ```
 
-[Contributing](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/CONTRIBUTING.md) · [Release checks](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/release.md) · [MIT license](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/LICENSE) · [Third-party notices](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/NOTICE.md)
+[Contributing](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/CONTRIBUTING.md) · [Release checks](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/release.md) · [MIT license](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/LICENSE) · [Third-party notices](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/NOTICE.md)
 
 Raw survey recordings are not bundled. Follow the original providers’ terms and citation guidance, including those for the [UUV replay dataset](https://github.com/hwgao1101/Sonar_Based_UUV_DataSet).

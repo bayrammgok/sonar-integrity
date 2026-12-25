@@ -12,7 +12,7 @@ const worker = {
   geodesic: require("../demo/geographiclib-geodesic.min.js"),
   importScripts(name) {
     const file = name.split("?")[0];
-    if (["checks.js", "cleaning.js", "overlap.js", "older.js", "gsf.js", "export.js"].includes(file))
+    if (["checks.js", "cleaning.js", "overlap.js", "older.js", "gsf.js", "s7k.js", "export.js"].includes(file))
       vm.runInContext(fs.readFileSync(path.join(root, "demo", file), "utf8"), worker);
   },
 };
@@ -134,6 +134,26 @@ print(json.dumps([found, int(removed.sum())]))
   assert.equal(gsf.shapes.length, 1);
   assert.equal(gsf.shapes[0].soundings, edit[0][0].soundings);
   assert.throws(() => worker.parse(whole.slice(0, -7), "gsf", 1, false), /damaged GSF/);
+  // The same s7k line in Python and in the browser copy.
+  const line = path.join(folder, "line.s7k");
+  const rows = JSON.parse(python(`
+import json, runpy, sys
+from pathlib import Path
+from sonar_integrity.survey import load_line
+path = Path(sys.argv[1])
+path.write_bytes(runpy.run_path("tests/s7k_example.py")["survey"]())
+points, origin, line = load_line(path)
+print(json.dumps([points[:, :3].ravel().tolist(), origin, [t[0] for t in line[2]]]))
+`, line));
+  const packed = fs.readFileSync(line),
+    whole7 = packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.length),
+    opened = worker.parse(whole7, "s7k", 1, false).soundings;
+  assert.equal(opened.pts.length, rows[0].length);
+  opened.pts.forEach((v, i) => assert.ok(Math.abs(v - rows[0][i]) < 1e-6, i + " " + v + " " + rows[0][i]));
+  rows[1].forEach((v, i) => assert.ok(Math.abs(v - opened.origin[i]) < 1e-12));
+  assert.deepEqual([...opened.times].map((t) => t - opened.times[0]), rows[2].map((t) => t - rows[2][0]));
+  assert.throws(() => worker.parse(whole7.slice(0, -7), "s7k", 1, false), /damaged s7k/);
+  console.log("Identical s7k line:", opened.pts.length / 3, "soundings");
   // Positions of an edited copy far from its first ping, near a pole.
   const far = path.join(folder, "far.gsf");
   const places = JSON.parse(python(`

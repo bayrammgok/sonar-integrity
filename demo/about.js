@@ -2,8 +2,8 @@
 // What a saved report says about the tool that made it. tests/test_noaa_exam.py
 // compares every value with the package and with the published counts.
 const ABOUT = {
-  version: "1.2.0",
-  rule: "1e211d287359eeb5", // start of the SHA-256 of checks.py
+  version: "1.3.0",
+  rule: "3d2138ad2116a883", // start of the SHA-256 of checks.py
   settings: [
     ["Single sounding", "more than 8 times the usual scatter of the 4 nearest pings and beams on each side, and at least 0.8% of the depth"],
     ["Whole ping", "10% of the ping or more is off by more than 10% of the depth"],

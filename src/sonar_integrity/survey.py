@@ -5,7 +5,7 @@ import struct
 
 import numpy as np
 
-from . import checks, cleaning, export, gsf, kongsberg
+from . import checks, cleaning, export, gsf, kongsberg, s7k
 from .terrain import compare_tile, from_origin, local
 
 
@@ -57,6 +57,7 @@ def load_line(path):
         ".all": kongsberg.all_pings,
         ".kmall": kongsberg.kmall_pings,
         ".gsf": gsf.pings,
+        ".s7k": s7k.pings,
     }[path.suffix.lower()]
     groups, beams, meta = [], [], []
     count = 0

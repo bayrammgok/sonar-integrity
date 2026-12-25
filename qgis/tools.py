@@ -140,7 +140,7 @@ class CheckLine(Tool):
             QgsProcessingParameterFile(
                 "INPUT",
                 "Recording",
-                fileFilter="Sonar recordings (*.all *.kmall *.gsf *.csv)",
+                fileFilter="Sonar recordings (*.all *.kmall *.gsf *.s7k *.csv)",
             )
         )
         self.addParameter(

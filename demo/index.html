@@ -34,7 +34,7 @@
     <h1>See which soundings need a second look.</h1>
     <p>Open a multibeam recording. Sonar Integrity shows where a depth does not fit the seabed around it, and why.</p>
     <div class="ways">
-      <button id="choose"><svg><use href="#i-file" /></svg><b>Open a recording</b><span>Choose or drop a .all, .kmall, .gsf or .csv file. It stays on your computer.</span></button>
+      <button id="choose"><svg><use href="#i-file" /></svg><b>Open a recording</b><span>Choose or drop a .all, .kmall, .gsf, .s7k or .csv file. It stays on your computer.</span></button>
       <button id="chooseFolder"><svg><use href="#i-folder" /></svg><b>Check a whole folder</b><span>Finds which recordings to look at first. Nothing is uploaded.</span></button>
       <button id="try"><svg><use href="#i-whole" /></svg><b>Explore a real example</b><span>2 km of seabed from the ship Nautilus, with 129 places to check.</span></button>
     </div>
@@ -183,20 +183,20 @@
     <p>Example: NOAA Office of Ocean Exploration and Research, Nautilus cruise NA080, reduced to positions and depths. <a href="Three-LICENSE.txt">Three.js</a>, <a href="GeographicLib-LICENSE.txt">GeographicLib</a>.</p>
     <button class="close">Close</button>
   </dialog>
-  <input id="pick" type="file" accept=".all,.kmall,.gsf,.csv,.json" multiple hidden />
+  <input id="pick" type="file" accept=".all,.kmall,.gsf,.s7k,.csv,.json" multiple hidden />
   <input id="pickDecisions" type="file" accept=".json" hidden />
   <input id="pickFolder" type="file" webkitdirectory hidden />
   <input id="pickCleaned" type="file" accept=".gsf,.csv,.xyz,.txt" hidden />
-  <input id="pickPass" type="file" accept=".all,.kmall,.gsf,.csv" hidden />
+  <input id="pickPass" type="file" accept=".all,.kmall,.gsf,.s7k,.csv" hidden />
   <script src="three.min.js"></script>
   <script src="geographiclib-geodesic.min.js"></script>
   <script src="brand.js?v=1"></script>
   <script src="scene.js?v=1"></script>
   <script src="edit.js?v=11"></script>
-  <script src="about.js?v=1"></script>
+  <script src="about.js?v=2"></script>
   <script src="decisions.js?v=1"></script>
-  <script src="studio.js?v=1"></script>
-  <script src="survey.js?v=1"></script>
+  <script src="studio.js?v=2"></script>
+  <script src="survey.js?v=2"></script>
   <script src="tour.js?v=1"></script>
 </body>
 </html>
