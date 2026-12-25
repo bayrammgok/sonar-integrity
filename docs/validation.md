@@ -1,6 +1,6 @@
 # Evidence for 1.1.0
 
-The recording check was tested with inserted errors and tried on three raw lines from Greenland. See [results and limits](checks.md). Browser and Python grids agreed on the NOAA, CIDCO and Greenland lines in Chrome on Windows.
+The recording check was compared with 30 lines edited by NOAA, tested with inserted errors and tried on three raw lines from Greenland. See [results and limits](checks.md). Browser and Python grids agreed on the NOAA, CIDCO and Greenland lines in Chrome on Windows.
 
 # Evidence for 1.0.0
 

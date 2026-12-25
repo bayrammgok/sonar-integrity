@@ -3,16 +3,24 @@ self.window = self;
 importScripts("geographiclib-geodesic.min.js");
 delete self.window;
 importScripts("runtime.js");
-importScripts("checks.js");
+importScripts("checks.js?v=9");
+importScripts("cleaning.js?v=10");
+importScripts("overlap.js?v=3");
+importScripts("older.js?v=1");
+importScripts("gsf.js?v=4");
+importScripts("export.js?v=9");
 const rad = Math.PI / 180;
 function check(test, message = "Invalid or unsupported Kongsberg datagram") {
   if (!test) throw Error(message);
 }
+// Without a cell size h, choose one that fits the soundings.
 function parse(buffer, ext, h, adaptive) {
+  const auto = h === null;
   check(
-    h >= 0.01 && h <= 10000,
+    auto || (h >= 0.01 && h <= 10000),
     "Choose a cell size between 0.01 and 10,000 m.",
   );
+  if (ext === "all") buffer = currentLayout(buffer);
   const bytes = new Uint8Array(buffer),
     v = new DataView(buffer);
   const u = (i) => v.getUint16(i, true),
@@ -26,7 +34,7 @@ function parse(buffer, ext, h, adaptive) {
   let group = -1,
     beam = 0;
   const groups = new Float64Array(pts.length / 3),
-    sector = new Uint8Array(groups.length),
+    beams = new Float64Array(groups.length),
     heads = [],
     track = [];
   function add(x, y, z) {
@@ -43,16 +51,18 @@ function parse(buffer, ext, h, adaptive) {
     pts[n * 3 + 1] = y;
     pts[n * 3 + 2] = z;
     groups[n] = group;
-    sector[n] = Math.min(Math.floor(beam * SECTORS), SECTORS - 1);
+    beams[n] = beam;
     n++;
   }
+  let turn = 0; // from true north to north of the local plane, in radians
   function project(lat, lon) {
     check(
       Math.abs(lat) <= 90 && Math.abs(lon) <= 180,
       "Invalid navigation coordinates.",
     );
     origin ??= [lat, lon];
-    const { s12, azi1 } = geodesic.Geodesic.WGS84.Inverse(...origin, lat, lon);
+    const { s12, azi1, azi2 } = geodesic.Geodesic.WGS84.Inverse(...origin, lat, lon);
+    turn = (azi2 - azi1) * rad;
     return [s12 * Math.sin(azi1 * rad), s12 * Math.cos(azi1 * rad)];
   }
   if (ext === "csv") {
@@ -84,7 +94,20 @@ function parse(buffer, ext, h, adaptive) {
   } else if (ext === "all") {
     const nav = [],
       frames = [];
+    // Milliseconds restart at midnight. Count on from the first day instead.
     let day;
+    const clock = (p) => {
+      const d = l(p + 4),
+        number =
+          Date.UTC(Math.floor(d / 1e4), (Math.floor(d / 100) % 100) - 1, d % 100) /
+          86400000;
+      day ??= number;
+      check(
+        number === day || number === day + 1,
+        "Split recordings that cross midnight more than once.",
+      );
+      return l(p + 8) + (number - day) * 86400000;
+    };
     for (let i = 0; i < bytes.length; ) {
       const size = l(i),
         p = i + 4,
@@ -101,10 +124,9 @@ function parse(buffer, ext, h, adaptive) {
       check(sum % 65536 === u(end - 2), "Checksum mismatch at byte " + i);
       const kind = bytes[p + 1];
       if (kind === 80 || kind === 88) {
-        day ??= l(p + 4);
-        check(l(p + 4) === day && size >= 27, "Use a single-day survey.");
+        check(size >= 27);
+        const t = clock(p);
         if (kind === 80) {
-          const t = l(p + 8);
           check(
             !nav.length || t > nav.at(-1)[0],
             "Position timestamps must increase.",
@@ -121,7 +143,7 @@ function parse(buffer, ext, h, adaptive) {
           ]);
         } else {
           check(size >= 39 && 36 + 20 * u(p + 24) <= size - 3);
-          frames.push(p);
+          frames.push([p, t]);
         }
       }
       i = end;
@@ -131,8 +153,7 @@ function parse(buffer, ext, h, adaptive) {
       "Requires P navigation and XYZ88 detections.",
     );
     project(nav[0][1], nav[0][2]);
-    for (const p of frames) {
-      const t = l(p + 8);
+    for (const [p, t] of frames) {
       if (t < nav[0][0] || t > nav.at(-1)[0]) continue;
       group++;
       let a = 0,
@@ -152,7 +173,7 @@ function parse(buffer, ext, h, adaptive) {
         if (Math.abs(longitude) > 180) longitude -= Math.sign(longitude) * 360;
       }
       const [x, y] = project(at(1), longitude),
-        angle = (u(p + 16) * rad) / 100,
+        angle = (u(p + 16) * rad) / 100 - turn,
         c = Math.cos(angle),
         s = Math.sin(angle);
       heads.push(u(p + 14));
@@ -165,6 +186,21 @@ function parse(buffer, ext, h, adaptive) {
           along = f(q + 8);
         if (bytes[q + 16] < 128 && d > 0 && Number.isFinite(d + r + along))
           add(x + along * s + r * c, y + along * c - r * s, d + f(p + 20));
+      }
+    }
+  } else if (ext === "gsf") {
+    for (const p of gsfPings(buffer)) {
+      const [x, y] = project(p.lat, p.lon),
+        c = Math.cos(p.heading - turn),
+        s = Math.sin(p.heading - turn);
+      group++;
+      heads.push(0);
+      track.push([p.time, x, y]);
+      for (let j = 0; j < p.beams; j++) {
+        beam = j / p.beams;
+        const r = p.across[j],
+          a = p.along[j];
+        if (p.good(j)) add(x + a * s + r * c, y + a * c - r * s, p.depth[j]);
       }
     }
   } else {
@@ -214,6 +250,7 @@ function parse(buffer, ext, h, adaptive) {
       p = end + 4;
     }
   }
+  let names = groups;
   check(n >= 3, "No usable survey. At least three valid detections required.");
   if (ext === "csv") {
     // Plain XYZ has no beams or clock. Use the order inside each ping instead.
@@ -221,10 +258,11 @@ function parse(buffer, ext, h, adaptive) {
       index = new Map(ids.map((id, i) => [id, i])),
       sizes = new Uint32Array(ids.length),
       seen = new Uint32Array(ids.length);
+    names = groups.slice(0, n);
     for (let i = 0; i < n; i++) sizes[index.get(groups[i])]++;
     for (let i = 0; i < n; i++) {
       const p = index.get(groups[i]);
-      sector[i] = Math.floor((seen[p]++ / sizes[p]) * SECTORS);
+      beams[i] = seen[p]++ / sizes[p];
       groups[i] = p;
       heads[p] = 0;
     }
@@ -233,14 +271,14 @@ function parse(buffer, ext, h, adaptive) {
     pts,
     n,
     groups,
-    sector,
+    beams,
     heads,
     ext === "csv" ? null : track,
   );
   const row = (i) => Math.floor((top - pts[3 * i + 1]) / h),
     col = (i) => Math.floor((pts[3 * i] - left) / h);
-  const asked = h,
-    notes = [];
+  let asked = h;
+  const notes = [];
   let right = -Infinity,
     bottom = Infinity,
     rows = 0,
@@ -264,7 +302,46 @@ function parse(buffer, ext, h, adaptive) {
       }
     return asked;
   }
-  h = fit(adaptive ? 16000 : 180000);
+  // Smallest spacing, from 0.5 m, at which the soundings form a surface.
+  function choose(cells) {
+    let best = 10000,
+      most = -1;
+    for (let power = -2; power < 5; power++)
+      for (const step of [1, 1.5, 2, 3, 4, 5, 6, 8]) {
+        const size = power < 0 ? step / 10 ** -power : step * 10 ** power;
+        const a = Math.floor((top - bottom) / size) + 1,
+          b = Math.floor((right - left) / size) + 1;
+        if (size < 0.5 || size > 10000 || Math.max(a, b) > 4096 || a * b > cells)
+          continue;
+        const w = b + 2,
+          grid = new Uint8Array((a + 2) * w);
+        for (let i = 0; i < n; i++)
+          grid[
+            (Math.floor((top - pts[3 * i + 1]) / size) + 1) * w +
+              Math.floor((pts[3 * i] - left) / size) +
+              1
+          ] = 1;
+        let near = 0,
+          total = 0;
+        for (let k = w; k < grid.length - w; k++)
+          if (grid[k]) {
+            total++;
+            near += grid[k - 1] + grid[k + 1] + grid[k - w] + grid[k + w];
+          }
+        const share = near / (4 * total);
+        if (share >= 0.85) return size;
+        if (share > most) {
+          best = size;
+          most = share;
+        }
+      }
+    return best;
+  }
+  const size = (cells) => {
+    if (auto) asked = choose(cells);
+    return fit(cells);
+  };
+  h = size(adaptive ? 16000 : 180000);
   if (adaptive) {
     const load = new Map();
     for (let i = 0; i < n; i++) {
@@ -273,13 +350,15 @@ function parse(buffer, ext, h, adaptive) {
     }
     if (n > 250000 || Math.max(...load.values()) > 1500) {
       adaptive = false;
-      h = fit(180000);
+      h = size(180000);
       notes.push(
         "This line is too dense for Adaptive local. Showing Cell mean.",
       );
     }
   }
-  if (h !== asked)
+  if (auto)
+    notes.push("Cell size " + h + " m, chosen from the sounding spacing.");
+  else if (h !== asked)
     notes.push(
       "The area is too large for " + asked + " m cells. Using " + h + " m.",
     );
@@ -294,9 +373,11 @@ function parse(buffer, ext, h, adaptive) {
   const counts = new Uint32Array(rows * cols),
     total = new Float64Array(counts.length),
     marked = new Uint32Array(counts.length),
-    rest = new Float64Array(counts.length);
+    rest = new Float64Array(counts.length),
+    cell = new Uint32Array(n);
   for (let i = 0; i < n; i++) {
     const k = row(i) * cols + col(i);
+    cell[i] = k;
     counts[k]++;
     total[k] += pts[i * 3 + 2];
     if (hidden[i]) marked[k]++;
@@ -341,25 +422,57 @@ function parse(buffer, ext, h, adaptive) {
     marked: Array.from(marked),
     checks: summary,
     cloud,
+    soundings: {
+      pts: pts.slice(0, 3 * n),
+      hidden,
+      ping: names.slice(0, n),
+      cell,
+      beam: beams.slice(0, n),
+      row: groups.slice(0, n),
+      head: heads,
+      origin,
+      times: ext === "csv" ? null : track.map((t) => t[0]),
+    },
   };
 }
-onmessage = async ({ data: { file, h, adaptive } }) => {
+onmessage = async ({ data: { file, h, adaptive, soundings, marked, first, cleaned, pass } }) => {
   try {
+    if (cleaned) {
+      check(cleaned.size <= 128 * 1024 ** 2, "Limit 128 MiB. Split the cleaned file.");
+      const compared = compareCleaned(
+        soundings,
+        /\.gsf$/i.test(cleaned.name)
+          ? gsfTable(await cleaned.arrayBuffer())
+          : readTable(await cleaned.text(), cleaned.name),
+      );
+      return postMessage({ compared });
+    }
+    if (soundings && !pass) {
+      const text = new Blob(table(soundings, marked, first), { type: "text/plain" });
+      return postMessage({ text });
+    }
+    if (pass) file = pass;
     const ext = file.name.split(".").pop().toLowerCase();
     check(
-      ["all", "kmall", "csv"].includes(ext),
-      "Open an ALL, KMALL or CSV file.",
+      ["all", "kmall", "gsf", "csv"].includes(ext),
+      "Open an ALL, KMALL, GSF or CSV file.",
     );
     check(
-      file.size <= 128 * 1024 ** 2 &&
+      file.size <= 256 * 1024 ** 2 &&
         (ext !== "csv" || file.size <= 32 * 1024 ** 2),
-      "Limit 128 MiB binary / 32 MiB CSV. Split this recording.",
+      "Limit 256 MiB binary / 32 MiB CSV. Split this recording.",
     );
     const buffer = await file.arrayBuffer();
-    const result = parse(buffer, ext, h, adaptive);
+    const result = parse(buffer, ext, pass ? null : h, !pass && adaptive);
+    if (pass)
+      return postMessage({
+        passes: comparePasses(soundings, result.soundings) ?? "none",
+      });
     result.sha256 = await sha(buffer);
     const cloud = result.cloud;
     delete result.cloud;
+    const kept = result.soundings;
+    delete result.soundings;
     if (cloud) {
       const [depth, noise, weight, spread] = await compute(
         ["scipy"],
@@ -383,8 +496,15 @@ onmessage = async ({ data: { file, h, adaptive } }) => {
       result.occupied = valid.length;
       result.method = "local";
     }
-    postMessage(result);
+    postMessage({ result, soundings: kept }, [
+      kept.pts.buffer,
+      kept.hidden.buffer,
+      kept.ping.buffer,
+      kept.cell.buffer,
+      kept.beam.buffer,
+      kept.row.buffer,
+    ]);
   } catch (e) {
-    fail(e);
+    fail(/DataView/.test(e.message) ? Error("This file is damaged or incomplete.") : e);
   }
 };

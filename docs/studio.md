@@ -11,7 +11,8 @@ Drop one recording on **Open recording**, check the settings, then select **Run 
 ## Bottom detections
 
 - CSV must start with exactly the following header. Coordinates are local east and north in metres, then strictly positive depth in metres and a nonnegative integer ping identifier. Use coherent acquisition order. No latitude/longitude columns.
-- Kongsberg ALL preview uses checksummed, single-day, single-track P navigation and X (XYZ88) datagrams. Positions must increase in time. Out-of-bracket pings are skipped. The preview uses heading, draft and onboard detections. Check your installation geometry and lever arms before interpreting it.
+- Kongsberg ALL preview uses checksummed, single-track P navigation and X (XYZ88) datagrams. Positions must increase in time. Out-of-bracket pings are skipped. The preview uses heading, draft and onboard detections. Check your installation geometry and lever arms before interpreting it.
+- Older ALL files, from before about 2008, hold D depth datagrams and are sometimes big-endian. They open too when the file has no XYZ88 datagrams. Tried on 36 EM1002 lines from 2004.
 - KMALL preview reads unpartitioned MRZ layouts 0, 2 and 3 with supported sounding records. Normal detected returns only. Ensemble indices are per datagram; avoid multi-fan data for blocked validation. Unsupported formats must be converted separately.
 - Kongsberg coordinates use local azimuthal equidistant projection with the first position as origin. No additional ray tracing, patch test, dynamic tide correction, uncertainty certification or vertical datum transformation. Depth is not a charted sounding.
 
@@ -25,13 +26,19 @@ x_m,y_m,depth_m,ping
 
 Use 1 m spacing and Cell mean for this example. Cells without observations stay empty. Sparse data may display as points. The renderer draws triangles only between adjacent valid nodes. The color range rescales with the selected layer.
 
+### GSF
+
+Generic Sensor Format version 3, uncompressed. Only the swath ping records are read: position, heading, depth, across-track and along-track distance and beam flags. Soundings with an odd flag were rejected by an editor or a filter and are left out. All beams of a file count as one fan. Older versions are refused.
+
+The reader was compared with the raw ALL recordings of 198 edited NOAA lines, format versions 3.04 to 3.09, at 3.85 million soundings. In the middle line half of the depths agree within 0.002% and 99% within 0.012%. Some lines differ by up to 0.5%, or a few metres, because the depths were calculated again after the survey.
+
 | Mode | Input | Output |
 |---|---|---|
 | Cell mean | Up to 2 million observations, 180,000 cells, 4,096 per axis | Mean of detections in each occupied cell |
 | Adaptive local | Up to 250,000 observations, 16,000 cells, 1,500 returns per cell | Robust plane and quadratic fits at two scales; unsupported cells remain empty |
 | Balanced | Complete square 48 × 48 node grid, one positive depth per node, original spacing | Nine experimental 24 × 24 layers at twice the spacing |
 
-For ordinary grids increase spacing if the area is too large. Crop dense recordings if the local fit exceeds its limits. For Balanced, the top-left input node is the first output node. The first two modes report cell centres. BathyCube uses illustrative 0.25 m horizontal and 0.1 m vertical sigmas. A local blocked fit combines residuals; the gate requires two training folds to support changes to the plane. Balanced preserves the integrated plane mean over the complete rectangle. It is not a physical calibration. See [validation](validation.md).
+Leave the spacing empty to use the smallest one, from 0.5 m, at which the soundings form a surface. For ordinary grids increase spacing if the area is too large. Crop dense recordings if the local fit exceeds its limits. For Balanced, the top-left input node is the first output node. The first two modes report cell centres. BathyCube uses illustrative 0.25 m horizontal and 0.1 m vertical sigmas. A local blocked fit combines residuals; the gate requires two training folds to support changes to the plane. Balanced preserves the integrated plane mean over the complete rectangle. It is not a physical calibration. See [validation](validation.md).
 
 Cell mean and Adaptive local also run the [recording check](checks.md). Red cells hold marked soundings. Choose *mean, marked hidden* to see the grid without them. Spacing grows automatically when the area is too large, and a line that is too dense for Adaptive local opens as Cell mean.
 

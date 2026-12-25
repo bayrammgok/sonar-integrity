@@ -45,11 +45,14 @@ function cues(data, focus) {
   if (!c) return;
   const count = (n, one, many) =>
     n.toLocaleString("en-US") + " " + (n === 1 ? one : many);
-  const found = c.places.length > 0;
-  $("verdict").dataset.found = found;
+  const strays = c.stray_soundings ?? 0,
+    found = c.places.length > 0;
+  $("verdict").dataset.found = found || strays > 0;
   $("verdict").textContent = found
     ? count(c.places.length, "place to look at", "places to look at")
-    : "No warnings";
+    : strays
+      ? count(strays, "stray sounding", "stray soundings")
+      : "No warnings";
   $("verdictText").textContent = found
     ? c.marked_pings.toLocaleString("en-US") +
       " of " +
@@ -57,11 +60,17 @@ function cues(data, focus) {
       " unusual depths. " +
       (c.ping_time_ms
         ? count(c.gaps, "pause", "pauses") + " in the recording."
-        : "This file has no clock, so pauses are not checked.")
-    : "Nothing unusual in " +
+        : "This file has no clock, so pauses are not checked.") +
+      (strays
+        ? " " + count(strays, "single sounding stands", "single soundings stand") + " out."
+        : "")
+    : strays
+      ? "Single depths that stand out from the soundings around them. No whole ping looks unusual."
+      : "Nothing unusual in " +
       count(c.pings, "ping", "pings") +
       ". Small or steady errors can still be present.";
-  $("next").disabled = $("report").disabled = !found;
+  $("next").disabled = !found;
+  $("report").disabled = !found && !strays;
   $("place").replaceChildren();
   const known = c.ping_depth_m.filter((z) => z != null),
     lo = known.reduce((a, b) => Math.min(a, b), Infinity),

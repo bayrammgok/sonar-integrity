@@ -675,6 +675,19 @@ dialog button {
   width: 100%;
   margin-top: 14px;
 }
+#shapes button,
+#soundings button {
+  width: 100%;
+  margin-top: 8px;
+}
+#shapes,
+#soundings {
+  margin-top: 18px;
+}
+#soundings .decide {
+  display: flex;
+  gap: 8px;
+}
 #sample {
   max-width: 158px;
   min-width: 0;

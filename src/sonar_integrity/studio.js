@@ -21,7 +21,7 @@ function configure() {
     ? file.name.slice(file.name.lastIndexOf(".")).toLowerCase()
     : "";
   const survey = file
-    ? [".all", ".kmall", ".csv"].includes(ext)
+    ? [".all", ".kmall", ".gsf", ".csv"].includes(ext)
     : $("example").value === "survey";
   $("terrain").hidden = !survey;
   $("imaging").hidden = survey;
@@ -294,6 +294,9 @@ async function run() {
               " pings and " +
               c.gaps +
               " pauses to look at. Details are in checks.json."
+            : "",
+          c?.stray_soundings
+            ? c.stray_soundings + " single soundings stand out from the ones around them."
             : "",
           "Research preview · No tide or datum correction. Hover for interpolated coordinates.",
         ]

@@ -1,0 +1,15 @@
+[general]
+name=Sonar Integrity
+qgisMinimumVersion=3.44
+description=Check multibeam recordings and see doubtful soundings on the map
+about=Reads Kongsberg ALL and KMALL, GSF 3 and metric CSV lines. Draws the depth surface, marks soundings that disagree with their neighbours, and compares lines that cover the same seabed. Files stay on this computer. Marks are places to look at, not proven errors. Not for navigation or charting.
+version=@VERSION@
+author=Bayram Gök
+homepage=https://github.com/bayrammgok/sonar-integrity
+repository=https://github.com/bayrammgok/sonar-integrity
+tracker=https://github.com/bayrammgok/sonar-integrity/issues
+category=Raster
+tags=bathymetry,multibeam,sonar,hydrography,quality control
+hasProcessingProvider=yes
+experimental=True
+icon=icon.svg

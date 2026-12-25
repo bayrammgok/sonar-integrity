@@ -33,7 +33,7 @@ def main():
         page.set_default_timeout(60000)
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        page.goto(f"http://127.0.0.1:{server.server_port}/")
+        page.goto(f"http://127.0.0.1:{server.server_port}/classic.html")
         page.wait_for_selector("#map canvas")
         for path in args.files:
             with tempfile.TemporaryDirectory() as folder:

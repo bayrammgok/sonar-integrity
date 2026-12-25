@@ -29,7 +29,7 @@ KINDS = {
     ".mcap": "ros2",
     ".parquet": "sovis",
 }
-SURVEYS = {".csv", ".all", ".kmall"}
+SURVEYS = {".csv", ".all", ".kmall", ".gsf"}
 ASSETS = {
     "studio.html": "text/html; charset=utf-8",
     "three.min.js": "text/javascript",
@@ -43,9 +43,8 @@ def process(path, options, root):
     out = root / "output"
     meta = {"version": version("sonar-integrity"), "options": options}
     if suffix in SURVEYS or (not path and options.get("demo") == "survey"):
-        summary, layers = reconstruct(
-            path, out, float(options.get("cell", 2)), options.get("method", "mean")
-        )
+        cell = float(options["cell"]) if options.get("cell") else None
+        summary, layers = reconstruct(path, out, cell, options.get("method", "mean"))
         result = {"type": "surface", "summary": summary, "layers": layers}
         meta["input_sha256"] = audit.digest(path) if path else None
     else:

@@ -5,7 +5,7 @@ import struct
 
 import numpy as np
 
-from . import checks, kongsberg
+from . import checks, cleaning, export, gsf, kongsberg
 from .terrain import compare_tile, from_origin, local
 
 
@@ -53,9 +53,11 @@ def load_line(path):
                     f, delimiter=",", ndmin=2, comments=None, max_rows=2000001
                 )
         return points, None, None
-    reader = {".all": kongsberg.all_pings, ".kmall": kongsberg.kmall_pings}[
-        path.suffix.lower()
-    ]
+    reader = {
+        ".all": kongsberg.all_pings,
+        ".kmall": kongsberg.kmall_pings,
+        ".gsf": gsf.pings,
+    }[path.suffix.lower()]
     groups, beams, meta = [], [], []
     count = 0
     try:
@@ -68,7 +70,7 @@ def load_line(path):
                 groups.append(np.c_[pts, np.full(len(pts), i)])
                 beams.append(beam)
     except (IndexError, struct.error, OverflowError) as exc:
-        raise ValueError("Malformed Kongsberg datagram") from exc
+        raise ValueError("Damaged survey file") from exc
     if not count:
         raise ValueError("No usable georeferenced bottom detections")
     track = [(t, east, north) for t, _, east, north in meta]
@@ -82,42 +84,92 @@ def load(path):
 
 def inspect_line(points, line):
     """Mark soundings and pings that deserve a second look."""
-    if line:
-        return checks.review(points, *line)
-    ping, beam, head = fans(points)
-    return checks.review(np.c_[points[:, :3], ping], beam, head)
+    if not line:
+        ping, *line = fans(points)
+        points = np.c_[points[:, :3], ping]
+    hidden, summary = checks.review(points, *line)
+    summary["shapes"] = cleaning.shapes(points, *line[:2], hidden)
+    return hidden, summary
+
+
+def compare_line(path, cleaned):
+    """Find shapes among the soundings that a cleaned file no longer holds.
+
+    Returns the groups, the removed soundings, the origin and the track.
+    """
+    points, origin, line = load_line(path)
+    validate(points)
+    removed = cleaning.missing(points, origin, cleaning.read_table(cleaned))
+    track = line[2] if line else None
+    if not line:
+        ping, *line = fans(points)
+        points = np.c_[points[:, :3], ping]
+    return cleaning.shapes(points, *line[:2], removed), removed, origin, track
+
+
+SPACINGS = [
+    step * 10**power if power >= 0 else step / 10**-power
+    for power in range(-2, 5)
+    for step in (1, 1.5, 2, 3, 4, 5, 6, 8)
+]
+FILLED = 0.85  # part of the neighbouring cells that must hold data
+
+
+def grid_size(points, h):
+    x, y = points[:, 0], points[:, 1]
+    rows = np.floor((y.max() - y.min()) / h) + 1
+    return rows, np.floor((x.max() - x.min()) / h) + 1
+
+
+def fits(points, h, method):
+    rows, cols = grid_size(points, h)
+    limit = 16000 if method == "local" else 180000
+    return max(rows, cols) <= 4096 and rows * cols <= limit
 
 
 def fit_cell(points, cell, method):
     """Coarsen the requested spacing only as far as the grid limits require."""
-    x, y = points[:, 0], points[:, 1]
-    limit = 16000 if method == "local" else 180000
-
-    def fits(h):
-        if not h > 0:
-            return True  # surface() reports invalid spacing
-        rows = np.floor((y.max() - y.min()) / h) + 1
-        cols = np.floor((x.max() - x.min()) / h) + 1
-        return max(rows, cols) <= 4096 and rows * cols <= limit
-
-    if fits(cell):
-        return cell
-    for power in range(-2, 5):
-        for step in (1, 1.5, 2, 3, 4, 5, 6, 8):
-            h = step * 10**power if power >= 0 else step / 10**-power
-            if cell < h <= 10000 and fits(h):
-                return h
+    if not cell > 0 or fits(points, cell, method):
+        return cell  # surface() reports invalid spacing
+    for h in SPACINGS:
+        if cell < h <= 10000 and fits(points, h, method):
+            return h
     return cell
 
 
-def surface(points, cell, method):
+def filled(points, h):
+    """Share of the four neighbours of an occupied cell that are occupied too."""
+    rows, cols = map(int, grid_size(points, h))
+    grid = np.zeros((rows + 2, cols + 2), int)
+    i = np.floor((points[:, 1].max() - points[:, 1]) / h).astype(int) + 1
+    j = np.floor((points[:, 0] - points[:, 0].min()) / h).astype(int) + 1
+    grid[i, j] = 1
+    near = grid[:-2, 1:-1] + grid[2:, 1:-1] + grid[1:-1, :-2] + grid[1:-1, 2:]
+    return int((near * grid[1:-1, 1:-1]).sum()) / (4 * int(grid.sum()))
+
+
+def auto_cell(points, method):
+    """Smallest spacing, from 0.5 m, at which the soundings form a surface."""
+    best, top = None, -1
+    for h in SPACINGS:
+        if not 0.5 <= h <= 10000 or not fits(points, h, method):
+            continue
+        share = filled(points, h)
+        if share >= FILLED:
+            return h
+        if share > top:
+            best, top = h, share
+    return best or 10000
+
+
+def validate(points):
     if (
         points.shape[1] != 4
-        or not 3 <= len(points) <= 2000000
+        or not 0 < len(points) <= 2000000
         or not np.isfinite(points).all()
     ):
         raise ValueError("Expected 3 to 2 million finite x, y, depth, ping rows.")
-    x, y, z, p = points.T
+    z, p = points[:, 2:].T
     if (
         (z <= 0).any()
         or (p < 0).any()
@@ -126,6 +178,13 @@ def surface(points, cell, method):
         or np.max(abs(points[:, :3])) > 1e9
     ):
         raise ValueError("Use positive depths and nonnegative integer ping IDs.")
+
+
+def surface(points, cell, method):
+    validate(points)
+    if len(points) < 3:
+        raise ValueError("Expected 3 to 2 million finite x, y, depth, ping rows.")
+    x, y, z, p = points.T
     if not 0.01 <= cell <= 10000:
         raise ValueError("Cell size must be 0.01 to 10000 m.")
     left, top = float(x.min()), float(y.max())
@@ -204,8 +263,14 @@ def split(points, hidden, h, layers):
 
 
 def reconstruct(path, out, cell, method):
+    """Grid one line. Without a cell size, choose one that fits the soundings."""
     pts, origin, line = load_line(path)
     notes = []
+    auto = cell is None
+    if auto and method == "balanced":
+        raise ValueError("Balanced needs the spacing of the input grid.")
+    if auto:
+        cell = auto_cell(pts, method)
     asked = cell
     if method != "balanced":
         cell = fit_cell(pts, cell, method)
@@ -216,10 +281,14 @@ def reconstruct(path, out, cell, method):
             raise
         # Too dense for the slow fit at any useful spacing. Show the plain grid.
         method = "mean"
+        if auto:
+            asked = auto_cell(pts, method)
         cell = fit_cell(pts, asked, method)
         layers, x, y, h = surface(pts, cell, method)
         notes.append("This line is too dense for Adaptive local. Showing Cell mean.")
-    if cell != asked:
+    if auto:
+        notes.append(f"Cell size {cell:g} m, chosen from the sounding spacing.")
+    elif cell != asked:
         notes.append(f"The area is too large for {asked:g} m cells. Using {cell:g} m.")
     review = None
     if method != "balanced":
@@ -260,6 +329,7 @@ def reconstruct(path, out, cell, method):
     np.savez_compressed(out / "grids.npz", **layers)
     if review:
         (out / "checks.json").write_text(json.dumps(review, allow_nan=False, indent=1))
+        export.write(out, "", pts, hidden, origin, line)
         meta["checks"] = review
     return meta, {
         k: np.where(np.isfinite(v), np.round(v, 5), None).ravel().tolist()

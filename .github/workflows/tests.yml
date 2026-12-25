@@ -31,6 +31,9 @@ jobs:
           node tools/check_reader.cjs
           node tools/check_layers.cjs
           node tools/check_cues.cjs
+          node tools/check_edits.cjs
+          node tools/check_decisions.cjs
+          node tools/check_relief.cjs
       - name: Installed wheel and browser smoke
         if: matrix.python == '3.12'
         shell: bash

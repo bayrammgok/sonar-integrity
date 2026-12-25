@@ -55,6 +55,24 @@ def test_short_crossing_at_date_line(east):
     assert pts[0, 0] - 3 == pytest.approx(np.sign(east[0]) * 111.319490793)
 
 
+def test_line_across_midnight(tmp_path):
+    late, early = 86399900, 100
+    position = [
+        struct.pack("<ii", 0, round(lon * 1e7)) + bytes(10) for lon in (0, 0.001)
+    ]
+    fan = struct.pack("<HHfH10x", 0, 0, 1.25, 1) + struct.pack("<fff4xB3x", 10, 0, 0, 0)
+    raw = (
+        frame(b"P", late, position[0], 20201231)
+        + frame(b"P", early, position[1], 20210101)
+        + frame(b"X", late + 50, fan, 20201231)
+        + frame(b"X", early - 50, fan, 20210101)
+    )
+    pings = list(kongsberg.all_pings(raw))
+    assert [p[3][0] for p in pings] == [86399950, 86400050]
+    east = [p[1][0, 0] for p in pings]
+    assert east == pytest.approx([111.319490793 * f for f in (0.25, 0.75)])
+
+
 @pytest.mark.parametrize(
     "bad", ["date", "reversal", "duplicate", "checksum", "longitude", "early"]
 )

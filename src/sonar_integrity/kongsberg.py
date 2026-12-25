@@ -1,9 +1,12 @@
 """Supported Kongsberg bottom detections in a local metric frame."""
 
 import struct
+from datetime import date
 
 import numpy as np
-from pyproj import Transformer
+from pyproj import Geod, Transformer
+
+EARTH = Geod(ellps="WGS84")
 
 
 def require(valid):
@@ -11,27 +14,75 @@ def require(valid):
         raise ValueError("Unsupported or damaged Kongsberg layout")
 
 
+def modern(p, order):
+    """Rewrite a position or an older depth datagram in the current layout.
+
+    Sonars before about 2008 store whole numbers, scaled per ping, and list only
+    the valid beams. Some of these files are big-endian.
+    """
+    model, *head = struct.unpack_from(order + "HIIHH", p, 2)
+    start = p[:2] + struct.pack("<HIIHH", model, *head)
+    if p[1] == ord("P"):
+        place = struct.unpack_from(order + "ii", p, 16)
+        return start + struct.pack("<ii", *place) + p[24:]
+    heading, speed, draft, beams, valid, dz, dxy = struct.unpack_from(
+        order + "HHHBBBB", p, 16
+    )
+    require(28 + 16 * valid <= len(p) - 4 and valid <= beams)
+    # The two deep sonars use the sign bit for depths beyond 32,767 steps.
+    depth = "u2" if model in (120, 300) else "i2"
+    names = ["depth", "across", "along", "skip", "beam"]
+    kinds = [order + depth, order + "i2", order + "i2", "V9", "u1"]
+    old = np.frombuffer(p, list(zip(names, kinds, strict=True)), valid, 28)
+    require(np.all((old["beam"] >= 1) & (old["beam"] <= beams)))
+    rows = np.zeros(beams, "<f4,<f4,<f4,<u2,u1,i1,u1,i1,<i2")
+    rows["f6"] = 128  # not detected, unless listed
+    slot = old["beam"] - 1
+    rows["f0"][slot] = old["depth"] * (dz / 100)
+    rows["f1"][slot] = old["across"] * (dxy / 100)
+    rows["f2"][slot] = old["along"] * (dxy / 100)
+    rows["f6"][slot] = 0
+    # Whole 655.36 m steps of the transducer depth are counted apart.
+    offset = struct.unpack_from("b", p, 28 + 16 * valid)[0]
+    draft = (draft + 65536 * offset) / 100
+    info = struct.pack("<HHfHHf4x", heading, speed, draft, beams, valid, 0)
+    return start[:1] + b"X" + start[2:] + info + rows.tobytes() + p[-3:]
+
+
 def read(buf):
     records = {}
     i = 0
+    order = "<"
+    if len(buf) > 4 and int.from_bytes(buf[:4], "little") > 2**24:
+        order = ">"
     while i < len(buf):
         require(i + 4 <= len(buf))
-        size = struct.unpack_from("<I", buf, i)[0]
+        size = struct.unpack_from(order + "I", buf, i)[0]
         p = buf[i + 4 : i + 4 + size]
         if (
             size < 16
             or len(p) != size
             or p[0] != 2
             or p[-3] != 3
-            or sum(p[1:-3]) % 65536 != int.from_bytes(p[-2:], "little")
+            or sum(p[1:-3]) % 65536 != struct.unpack(order + "H", p[-2:])[0]
         ):
             raise ValueError(f"Bad datagram at {i}")
-        if p[1] in b"PX":
-            require(size >= (27 if p[1] == ord("P") else 39))
+        if p[1] in b"PXD":
+            require(size >= {80: 27, 88: 39, 68: 32}[p[1]])
             records.setdefault(chr(p[1]), []).append(p)
         i += 4 + size
+    if "X" not in records and "D" in records:
+        records["X"] = [modern(p, order) for p in records["D"]]
+        records["P"] = [modern(p, order) for p in records.get("P", [])]
+    else:
+        require(order == "<")
     require(len(records.get("P", [])) >= 2 and records.get("X"))
     return records
+
+
+def day_number(record):
+    stamp = struct.unpack_from("<I", record, 4)[0]
+    return date(stamp // 10000, stamp // 100 % 100, stamp % 100).toordinal()
 
 
 def geographic(lat, lon):
@@ -42,16 +93,29 @@ def geographic(lat, lon):
     )
 
 
+def turn(origin, lat, lon):
+    """Radians between true north at a position and north of the local plane.
+
+    Meridians meet at the poles, so this grows with the distance from the
+    origin and with the latitude. Subtract it from a true heading.
+    """
+    start, back, _ = EARTH.inv(origin[1], origin[0], lon, lat)
+    return np.deg2rad((back - start) % 360 - 180)
+
+
 def all_pings(buf):
     """Yield origin, detections, beam position 0-1 and (ms, head, east, north)."""
     data = read(buf)
-    require(len({p[4:8] for p in data["P"] + data["X"]}) == 1)
-    nav = np.array(
-        [
-            (struct.unpack_from("<I", o, 8)[0], *struct.unpack_from("<ii", o, 16))
-            for o in data["P"]
-        ]
-    )
+    require(data["P"] and data["X"])
+    # Milliseconds restart at midnight. Count on from the first day instead.
+    days = {p[4:8]: day_number(p) for p in data["P"] + data["X"]}
+    first = min(days.values())
+    require(max(days.values()) - first <= 1)
+
+    def clock(p):
+        return struct.unpack_from("<I", p, 8)[0] + (days[p[4:8]] - first) * 86400000
+
+    nav = np.array([(clock(o), *struct.unpack_from("<ii", o, 16)) for o in data["P"]])
     nav = nav.astype(float)
     nav[:, 1:] /= [2e7, 1e7]
     require(np.all(np.diff(nav[:, 0]) > 0))
@@ -60,15 +124,14 @@ def all_pings(buf):
     longitude = np.unwrap(nav[:, 2], period=360.0)
     tr = geographic(*nav[0, 1:])
     for rec in data["X"]:
-        t = struct.unpack_from("<I", rec, 8)[0]
+        t = clock(rec)
         if not nav[0, 0] <= t <= nav[-1, 0]:
             continue
-        x, y = tr.transform(
-            np.interp(t, nav[:, 0], longitude), np.interp(t, nav[:, 0], nav[:, 1])
-        )
+        lon, lat = (np.interp(t, nav[:, 0], v) for v in (longitude, nav[:, 1]))
+        x, y = tr.transform(lon, lat)
         hd, _, draft, k = struct.unpack_from("<HHfH", rec, 16)
         require(36 + 20 * k <= len(rec) - 3)
-        h = np.deg2rad(hd / 100)
+        h = np.deg2rad(hd / 100) - turn(nav[0, 1:], lat, lon)
         v = np.frombuffer(rec, "<f4,f4,f4,u2,u1,i1,u1,i1,i2", k, 36)
         d, r, a = [v["f" + str(i)].astype(float) for i in range(3)]
         keep = (v["f6"] < 128) & (d > 0) & np.isfinite(d + r + a)

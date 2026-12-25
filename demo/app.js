@@ -112,7 +112,17 @@ function start(data, camera) {
     new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }),
   );
   dot.renderOrder = 3;
-  scene.add(mesh, grid, line, dot);
+  // Outline of the cells that a correction would change.
+  const frame = new THREE.LineLoop(
+    new THREE.BufferGeometry().setFromPoints(
+      [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(
+        ([x, z]) => new THREE.Vector3(x * h, 0, z * h),
+      ),
+    ),
+    new THREE.LineBasicMaterial({ color: 0xffffff, depthTest: false }),
+  );
+  frame.renderOrder = 3;
+  scene.add(mesh, grid, line, dot, frame);
   // Pauses: a bar over the stretch travelled without a ping.
   const bars = new THREE.Group();
   for (const p of data.checks?.places ?? []) {
@@ -182,6 +192,12 @@ function start(data, camera) {
     dot.visible = pick != null;
     if (dot.visible)
       dot.position.fromArray(vertices, pick * 3).multiply(mesh.scale);
+    const reach = data.reach?.();
+    frame.visible = dot.visible && reach != null;
+    if (frame.visible) {
+      frame.position.copy(dot.position);
+      frame.scale.setScalar(reach + 0.5);
+    }
     renderer.render(scene, cam);
   }
   function profile() {
@@ -245,6 +261,7 @@ function start(data, camera) {
   }
   function section(k) {
     pick = k;
+    data.onpick?.(k ?? null);
     row = rows - 1 - Number($("row").value);
     picks = [];
     const points = [];
@@ -269,6 +286,7 @@ function start(data, camera) {
     const i = ((e.offsetX / chart.clientWidth) * 1200 - 155) / 995;
     const k = picks[0] + Math.round(i * (picks.at(-1) - picks[0]));
     pick = picks.includes(k) ? k : null;
+    data.onpick?.(pick);
     profile();
     draw();
   };
@@ -294,7 +312,7 @@ function start(data, camera) {
     $("row").value = rows - 1 - i;
     section(d[k] == null ? undefined : k);
   }
-  if (!renderer) return Object.assign(() => {}, { focus, camera: () => null });
+  if (!renderer) return Object.assign(() => {}, { focus, draw, camera: () => null });
   $("loading").hidden = true;
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   map.append(renderer.domElement);
@@ -425,6 +443,7 @@ function start(data, camera) {
   };
   return Object.assign(stop, {
     focus,
+    draw,
     camera: () => ({ spin, tilt, zoom, plan }),
   });
 }

@@ -1,4 +1,5 @@
 include NOTICE.md CHANGELOG.md CONTRIBUTING.md CITATION.cff
 recursive-include docs *.md *.png *.svg *.csv *.sha256
-recursive-include tools *.py *.cjs
+recursive-include tools *.py *.cjs *.csv
 recursive-include tests *.py
+recursive-include qgis *.py *.txt *.svg

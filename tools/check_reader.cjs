@@ -9,7 +9,7 @@ const worker = {
   geodesic: require("../demo/geographiclib-geodesic.min.js"),
 };
 vm.createContext(worker);
-for (const name of ["checks.js", "reader.js"])
+for (const name of ["checks.js", "cleaning.js", "gsf.js", "older.js", "reader.js"])
   vm.runInContext(fs.readFileSync(path.join(__dirname, "../demo", name), "utf8"), worker);
 const records = JSON.parse(execFileSync("python", ["-c", `
 import json, runpy, struct

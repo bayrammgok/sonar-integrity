@@ -57,6 +57,8 @@ def test_session(tmp_path):
                     "run.json",
                     "survey.json",
                     "surface.csv",
+                    "clean.xyz",
+                    "marked.csv",
                     "grids.npz",
                     "checks.json",
                 }

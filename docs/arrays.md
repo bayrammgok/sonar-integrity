@@ -11,8 +11,13 @@ import numpy as np
 
 images = np.zeros((5, 128, 32), dtype=np.uint8)
 images[:, 48:53, :] = 160
-data = dict(images=images, time_ns=np.array([0, 1, 2, 7, 8], dtype=np.int64) * 100000000,
-            ping_id=np.arange(5), resolution_m=0.02, origin_m=0.0)
+data = dict(
+    images=images,
+    time_ns=np.array([0, 1, 2, 7, 8], dtype=np.int64) * 100000000,
+    ping_id=np.arange(5),
+    resolution_m=0.02,
+    origin_m=0.0,
+)
 np.savez("survey.npz", **data)
 ```
 
@@ -26,6 +31,7 @@ For HDF5, store the same keys as root datasets in a new file:
 
 ```python
 import h5py
+
 with h5py.File("survey.h5", "x") as f:
     for key, value in data.items():
         f[key] = value
