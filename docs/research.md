@@ -2,26 +2,26 @@
 
 ## Identify the software you ran
 
-For the **stable Python package** use Gök, B. (2026). *Sonar Integrity* (Version 1.1.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25579881](https://doi.org/10.5281/zenodo.25579881)
+For the **stable Python package** use Gök, B. (2026). *Sonar Integrity* (Version 1.2.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25636200](https://doi.org/10.5281/zenodo.25636200)
 
-Use the [all-versions DOI](https://doi.org/10.5281/zenodo.25484405) for the project as a whole. Use the version DOI above for a result produced with 1.1.0. For 1.0.0 use [its own record](https://zenodo.org/records/25484406).
+Use the [all-versions DOI](https://doi.org/10.5281/zenodo.25484405) for the project as a whole. Use the version DOI above for a result produced with 1.2.0. For 1.1.0 and 1.0.0 use [their](https://zenodo.org/records/25579881) [own records](https://zenodo.org/records/25484406).
 
 ```bibtex
-@software{gok_sonar_integrity_110,
+@software{gok_sonar_integrity_120,
   author  = {Gök, Bayram},
   title   = {Sonar Integrity},
   year    = {2026},
-  version = {1.1.0},
+  version = {1.2.0},
   publisher = {Zenodo},
-  doi     = {10.5281/zenodo.25579881},
-  url     = {https://doi.org/10.5281/zenodo.25579881},
-  note    = {Source commit 68c73abf5d32dde903bb77210a36c7749dd93669}
+  doi     = {10.5281/zenodo.25636200},
+  url     = {https://doi.org/10.5281/zenodo.25636200},
+  note    = {Source commit 5d83ae8c8df1f9ecc55c3ecdd1919543edc87ab5}
 }
 ```
 
-[Machine-readable citation](../CITATION.cff) · [Package](https://pypi.org/project/sonar-integrity/1.1.0/) · [Source at release](https://github.com/bayrammgok/sonar-integrity/tree/68c73abf5d32dde903bb77210a36c7749dd93669)
+[Machine-readable citation](../CITATION.cff) · [Package](https://pypi.org/project/sonar-integrity/1.2.0/) · [Source at release](https://github.com/bayrammgok/sonar-integrity/tree/5d83ae8c8df1f9ecc55c3ecdd1919543edc87ab5)
 
-The [Zenodo record](https://zenodo.org/records/25579881) preserves the tagged source tree. Verify `sonar-integrity-1.1.0.zip` against SHA-256 `a17285acb49a73f99de929164a10fc01aab41454f5bd13be26d9e5a9bedca05b`. GitHub-generated archives and PyPI distributions have different packaging and checksums.
+The [Zenodo record](https://zenodo.org/records/25636200) preserves the tagged source tree. Verify `sonar-integrity-1.2.0.zip` against SHA-256 `5e6eaae6ed20741d3af8ad1dac87ef65629215e0d31436916acb29c4464fd952`. GitHub-generated archives and PyPI distributions have different packaging and checksums.
 
 The **hosted browser workspace** can change after this release. For a study using it, cite the source permalink, revision, access date and analysis mode. Record the deployed `demo-pages` revision at acquisition time for hosted work. If it is unknown, say so. For reproducible studies, run a pinned source checkout. The default branch and hosted URL can change.
 
