@@ -120,6 +120,30 @@ This downloads one short line (5 MB) from the NOAA archive and prints how many r
 
 The last four rows, 105 lines, were not used to make the current rules. Together 83% of the rejections of 5% or more, 42% of those of 2 to 5% and 2% of the smaller ones were marked. Of 100 marks, 57 fall on rejected soundings. Seven lines that could not be compared are not in the list.
 
+### Compared with other methods
+
+The same 105 lines were given to simpler rules and to a surface from [CUBE](https://doi.org/10.1029/2002GC000486), computed with the bundled BathyCube. The settings of every method were chosen on the 22 lines above, under the same limit on marked good soundings.
+
+| Method | Rejected, 5% or more | Rejected, 2% or more | Accepted but marked |
+|---|---:|---:|---:|
+| Full rule of 1.2.0 | 82.7% | 61.1% | 0.159% |
+| Stray rule only | 80.6% | 59.9% | 0.061% |
+| Scatter, two passes | 82.1% | 62.5% | 0.116% |
+| Fixed share of depth, two passes | 91.2% | 67.3% | 0.402% |
+| Distance from the CUBE surface | 84.0% | 71.1% | 0.475% |
+| Stray rule or CUBE | 90.4% | 73.9% | 0.400% |
+| Rule of 1.1.0 | 42.1% | 20.1% | 0.252% |
+
+The full rule is not the best of these. A plainer rule with two medians does as well. The CUBE surface finds more, but marks good soundings on steep ground, and three lines hold 74% of its false marks. The last combination was tried after the other results were known. This is one way to use CUBE, not a test of CUBE as a mapping method.
+
+The counts of every line are in [`tools/noaa_methods.json`](../tools/noaa_methods.json). Print all tables with their 95% intervals from them, without a download:
+
+```sh
+python tools/noaa_report.py
+```
+
+To run the methods yourself, use `python tools/noaa_methods.py noaa-data` (2.6 GB download) and add `tune` to repeat the choice of settings. [The script](../tools/noaa_methods.py) says how to add another method.
+
 ### With inserted errors
 
 `tools/cue_study.py` inserts false depths into two clean lines. In each of five runs, 5% of the pings get a wrong depth over 30–100% of their beams.

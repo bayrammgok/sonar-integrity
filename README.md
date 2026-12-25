@@ -61,6 +61,8 @@ It also marked 0.16% of the soundings that the editors had kept. So it finds mos
 
 A mark means look again, not delete. On reefs and other steep ground it can mark [real seabed](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/checks.md#shallow-water). [How the check works, all tests and limits](https://github.com/bayrammgok/sonar-integrity/blob/v1.2.0/docs/checks.md) · [The same results as a page](https://bayrammgok.github.io/sonar-integrity/trust.html)
 
+Simpler rules and a CUBE surface were run on the same lines. A plainer rule did as well, and CUBE found more but marked more good soundings: [the comparison](https://github.com/bayrammgok/sonar-integrity/blob/main/docs/checks.md#compared-with-other-methods).
+
 Repeat it from a source checkout with one 5 MB line, or add `all` for every line (2.6 GB):
 
 ```sh

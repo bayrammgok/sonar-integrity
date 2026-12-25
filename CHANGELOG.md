@@ -1,3 +1,7 @@
+# Unreleased
+
+- Compare the rule with simpler rules and a CUBE surface on the same 105 lines: `python tools/noaa_report.py`.
+
 # 1.2.0
 
 - Review a recording on a new browser page: a list of places to check, the seabed in 3D, and the map before and after. The former page stays as [classic.html](docs/browser.md#classic-page).
