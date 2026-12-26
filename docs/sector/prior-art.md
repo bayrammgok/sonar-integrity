@@ -1,0 +1,40 @@
+# Which question is still open?
+
+**Candidate contribution.** For a recorded imaging-sonar match, identify the contiguous channel interval most capable of changing the fit. Return a reproducible intervention and the affected motion direction. Separate three questions that are easy to conflate: sensitivity of a fixed fit, prediction of a future error, and improved trajectory estimation. See the [experiment](README.md).
+
+This is a targeted review of public papers, related implementations and issue reports. It does not establish priority. The code review below is qualitative. None of those full pipelines was benchmarked here.
+
+## Literature and boundaries
+
+| Prior work | What it already addresses | Consequence for this study |
+|---|---|---|
+| [Li et al., forward-looking sonar pose graphs](https://www.cs.cmu.edu/~kaess/pub/Li18ral.html), [DRACo-SLAM](https://arxiv.org/abs/2210.00867) | Sonar registration and graph constraints, including ambiguous matches and multi-robot mapping | A sonar edge in a graph is established practice. Preserve a sonar-only control and avoid claims about loop closure. |
+| [CFAR for imaging sonar](https://doi.org/10.1049/iet-rsn.2020.0230), [ISOPoT preprint](https://arxiv.org/abs/2606.23006) | Detection under spatially varying noise and multi-frame feature tracking | Exact integer thresholds apply only to the specified beam-local detector. Correlation between neighboring channels or temporal filtering can break separability. |
+| [Nobili et al., alignment risk](https://www.robots.ox.ac.uk/~mobile/Papers/2018ICRA_nobili.pdf), [X-ICP](https://arxiv.org/abs/2211.16335) | Alignment risk and direction-dependent localizability | A weak eigendirection alone cannot be the contribution. Compare to geometry with the same sector width. |
+| [Bonnabel et al.](https://arxiv.org/abs/1410.7632), [3D ICP covariance](https://arxiv.org/abs/1909.05722) | Rematching and algorithm-dependent uncertainty | A local inverse Hessian cannot stand in for observed error. Rerun the heading search and matcher on changed images. |
+| [Probabilistic degeneracy detection](https://arxiv.org/abs/2410.10784) | Point and normal noise in directional tests | An intensity budget is a specified intervention. Calibrated noise and an integrity risk probability require other data. |
+| [Numerically erasure-robust frames](https://arxiv.org/abs/1202.4525), [burst erasures](https://www.researchgate.net/publication/224242526_Burst_Erasures_and_the_Mean-Square_Error_for_Cyclic_Parseval_Frames), [robust observation selection](https://jmlr.csail.mit.edu/papers/volume9/krause08b/krause08b.pdf) | Worst-case observation loss, ordered erasures and robust selection | Whitening, window deletion and minimax design have precedent. The sonar-specific part links raw first-return margins to ordered rows and tests signed replacements against full registration. |
+
+[Weighted sonar ICP with SO-CFAR and ADT](https://journals.sagepub.com/doi/10.1177/00368504241286969) uses geometric weighting and a dead-reckoning initialization. [3DupIC](https://www.mdpi.com/1424-8220/22/10/3631) addresses probabilistic three-dimensional sonar registration. Here the specific objective is to select a two-dimensional image intervention that a researcher can replay before deciding whether to rely on the match.
+
+## Source review at fixed revisions
+
+* **BRUCE / sonar-SLAM.** [Feature extraction](https://github.com/jake3991/sonar-SLAM/blob/2143ae0675a74f4a279aea42af44d886c8e4e000/bruce_slam/src/bruce_slam/feature_extraction.py#L22-L86) uses CFAR. [Multiple fits and scatter](https://github.com/jake3991/sonar-SLAM/blob/2143ae0675a74f4a279aea42af44d886c8e4e000/bruce_slam/src/bruce_slam/slam.py#L328-L388) and [overlap checks and factors](https://github.com/jake3991/sonar-SLAM/blob/2143ae0675a74f4a279aea42af44d886c8e4e000/bruce_slam/src/bruce_slam/slam.py#L746-L820) describe acceptance of a registration. Our probe starts before point extraction. A point cloud without channel provenance cannot recreate the intensity test.
+* **DRACO-SLAM2.** [Registration sampling](https://github.com/RobustFieldAutonomyLab/DRACO-SLAM2/blob/5c5e795711f55966991ef5c2f4082ef704254bb6/slam/registration.py#L27-L68) perturbs rigid transforms and estimates scatter with a robust estimator. [Overlap](https://github.com/RobustFieldAutonomyLab/DRACO-SLAM2/blob/5c5e795711f55966991ef5c2f4082ef704254bb6/slam/registration.py#L178-L183) tests fit support. Pose seeding and local sonar signal degradation are different interventions and can interact.
+* **libpointmatcher.** [PointToPlaneWithCov](https://github.com/norlab-ulaval/libpointmatcher/blob/62b347813e6aa4f0129457859e12a0371cc7a5da/pointmatcher/ErrorMinimizers/PointToPlaneWithCov.cpp#L135-L161) propagates sensor-scale noise through an inverse Hessian. We explicitly report deficient rank and skip such factors in the graph experiment.
+* **DRPM / LIO-SAM.** [DRPM](https://github.com/ntnu-arl/drpm/blob/b39a540c946f4059f5e3dfde625216c437eaf158/src/degeneracy.h#L21-L101) evaluates directional noise contributions from points and normals. [LIO-SAM](https://github.com/TixiaoShan/LIO-SAM/blob/0be1fbe6275fb8366d5b800af4fc8c76a885c869/src/mapOptmization.cpp#L1238-L1255) thresholds eigenvalues and projects updates. Neither approach licenses interpreting a deletion fraction as a failure probability.
+* **Kimera-RPGO.** [Pairwise consistency](https://github.com/MIT-SPARK/Kimera-RPGO/blob/d28b4df0570d642a2bb00e511344ce1110f87519/include/KimeraRPGO/outlier/Pcm.h#L212-L255) checks relationships among candidate graph constraints. A local stress test cannot reject every mutually inconsistent edge.
+* **GTSAM.** [BetweenFactor](https://github.com/borglab/gtsam/blob/b589e80736e8afbf3540427d948270307be8134e/gtsam/slam/BetweenFactor.h#L119-L132) uses a local residual. Check the [Pose2 chart](https://github.com/borglab/gtsam/blob/b589e80736e8afbf3540427d948270307be8134e/gtsam/geometry/Pose2.cpp#L117-L138) and test nonzero yaw with an anisotropic operator. The experiment uses the existing Python bindings and leaves upstream untouched.
+
+## What users actually reported
+
+These threads appeared in open-issue searches during this review. Their state can change. They motivate constraints on a usable tool. They do not establish demand for this algorithm.
+
+| Discussions | Design implication |
+|---|---|
+| sonar-SLAM [#21](https://github.com/jake3991/sonar-SLAM/issues/21), [#24](https://github.com/jake3991/sonar-SLAM/issues/24), [#23](https://github.com/jake3991/sonar-SLAM/issues/23) | Portability, reference poses and acquisition are separate problems. Provide an offline test with no tracker requirement, while reserving accuracy claims for referenced runs. No driver diagnosis. |
+| marine_msgs [#35](https://github.com/apl-ocean-engineering/marine_msgs/issues/35), [#19](https://github.com/apl-ocean-engineering/marine_msgs/issues/19), [#36](https://github.com/apl-ocean-engineering/marine_msgs/issues/36) | Retain ping identity, angular order, time and geometry. Do not equate contiguous file rows with consecutive acquisitions. |
+| libpointmatcher [#498](https://github.com/norlab-ulaval/libpointmatcher/issues/498), [#267](https://github.com/norlab-ulaval/libpointmatcher/issues/267), [#371](https://github.com/norlab-ulaval/libpointmatcher/issues/371) | Singular systems, sensor-specific uncertainty and invalid ranges need explicit handling. Return an unsupported result instead of fabricating confidence. |
+| DRPM [#8](https://github.com/ntnu-arl/drpm/issues/8), DRACO-SLAM2 [#1](https://github.com/RobustFieldAutonomyLab/DRACO-SLAM2/issues/1) | Weight choice, clocks, frames and sensor units obstruct transfer. Use simple verifiable graph controls and document missing calibration. |
+
+**Open research test.** Can a signed, channel-preserving intervention locate a sensitive sector more reliably than an equally informed range-change score on unseen sonar hardware? Can that location predict real failures at a useful warning time? These need separate validation. Existing repeatability on edited recordings cannot answer the second question.

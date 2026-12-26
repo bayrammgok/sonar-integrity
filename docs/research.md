@@ -27,6 +27,10 @@ The **hosted browser workspace** can change after this release. For a study usin
 
 ## Evidence by question
 
+[Signed sonar weighting and hybrid navigation on two field datasets](signed/README.md) • experimental branch only.
+
+Development branch only • [Sector sensitivity, next-edge forecasting and GTSAM replay](sector/README.md). These experiments postdate the archived release.
+
 | Question | Experiment and endpoint | Interpretation |
 |---|---|---|
 | Does a threshold return change under a bounded intensity perturbation? | [First-return replay](replay.md), integer sensitivity and next-ping jumps or losses at equal retention | Temporal consistency depends on motion, range order and threshold. Stable multipath can still be wrong. |

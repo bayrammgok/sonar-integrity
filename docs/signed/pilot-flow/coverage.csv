@@ -1,0 +1,10 @@
+clip,input,segments,covered,long_possible_in_segments,usable,signed_supported
+aracati-20,154,1,154,151,149,148
+aracati-50,154,1,154,151,150,150
+aracati-80,154,1,154,151,151,151
+sunboat-am-20,154,7,140,126,100,100
+sunboat-am-50,154,17,128,94,51,50
+sunboat-am-80,154,1,154,152,148,148
+sunboat-pm-20,154,17,136,102,68,68
+sunboat-pm-50,154,10,76,56,31,31
+sunboat-pm-80,154,7,153,139,119,111
