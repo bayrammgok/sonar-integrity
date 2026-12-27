@@ -1,0 +1,40 @@
+name: macOS tests
+# Kept apart from tests.yml: hosted Mac runners are often unavailable, and a job
+# that never starts would mark a commit as failed.
+on:
+  push:
+    tags: ["v*"]
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install ".[dev,audit]"
+      - run: ruff check .
+      - run: pytest -q
+      - run: sonar-integrity --help
+      - run: sonar-audit demo --out audit-demo
+      - run: sonar-studio --help
+      - run: python -m pip check
+      - name: Installed wheel and browser smoke
+        if: matrix.python == '3.12'
+        run: |
+          python -m pip install build twine playwright
+          python -m build
+          python -m twine check --strict dist/*
+          python -m pip install --no-deps --force-reinstall dist/*.whl
+          python -m playwright install chromium
+          python tools/studio_smoke.py

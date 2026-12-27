@@ -6,11 +6,15 @@ See where to look first in a multibeam line, on the map in your own QGIS project
 
 ## Install
 
-```sh
-python tools/build_qgis.py dist
-```
+The plugin is in the [QGIS repository](https://plugins.qgis.org/plugins/sonar_integrity_qgis/), listed as experimental:
 
-In QGIS choose *Plugins, Manage and Install Plugins, Install from ZIP* and open the file from `dist`. The two tools are in the *Plugins* menu under *Sonar Integrity* and in the Processing toolbox, where they also run on many files as a batch.
+1. In QGIS choose *Plugins, Manage and Install Plugins*.
+2. Under *Settings*, turn on *Show also Experimental Plugins*.
+3. Under *All*, search for Sonar Integrity and choose *Install Experimental Plugin*.
+
+To build it from a source checkout instead, run `python tools/build_qgis.py dist` and open the file from `dist` with *Install from ZIP*.
+
+The two tools are in the *Plugins* menu under *Sonar Integrity* and in the Processing toolbox, where they also run on many files as a batch.
 
 ## Check a sonar recording
 

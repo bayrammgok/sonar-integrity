@@ -4,6 +4,7 @@
 
 [![Tests](https://github.com/bayrammgok/sonar-integrity/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/bayrammgok/sonar-integrity/actions/workflows/tests.yml)
 [![PyPI](https://img.shields.io/pypi/v/sonar-integrity?color=09776e)](https://pypi.org/project/sonar-integrity/)
+[![QGIS plugin](https://img.shields.io/badge/QGIS-plugin-589632?logo=qgis&logoColor=white)](https://plugins.qgis.org/plugins/sonar_integrity_qgis/)
 [![DOI for all versions](https://zenodo.org/badge/DOI/10.5281/zenodo.25484405.svg)](https://doi.org/10.5281/zenodo.25484405)
 [![Python 3.11–3.13 tested](https://img.shields.io/badge/tested_Python-3.11–3.13-335673)](https://github.com/bayrammgok/sonar-integrity/actions/workflows/tests.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-475569)](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/LICENSE)
@@ -14,7 +15,7 @@ Ships and underwater robots measure the seabed with sound. Sometimes the sonar l
 
 ### [Open it in your browser ↗](https://bayrammgok.github.io/sonar-integrity/)
 
-No recording at hand? Choose **Explore a real example** on the start page.
+No recording at hand? Choose **Explore a real example** on the start page. Working in QGIS? Get the [QGIS plugin](https://plugins.qgis.org/plugins/sonar_integrity_qgis/).
 
 [What it does](#what-it-does) · [How well it finds errors](#how-well-it-finds-errors) · [Install](#install) · [Supported files](#supported-files) · [Imaging sonar and research](#imaging-sonar-and-research) · [Cite](#citing-sonar-integrity)
 
@@ -89,7 +90,7 @@ sonar-check survey-folder --csv result.csv --clean cleaned
 | `--overlap` | [compare lines over the same seabed](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/checks.md#compare-passes-over-the-same-seabed) and find a steady shift that one line cannot show |
 | `--cleaned line.gsf` | list places where [cleaning may have removed real seabed](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/checks.md#check-a-cleaned-file) |
 
-The [QGIS plugin](https://github.com/bayrammgok/sonar-integrity/blob/v1.3.0/docs/qgis.md) draws the surface and the marks on your map.
+**Use it in QGIS.** The [plugin in the QGIS repository](https://plugins.qgis.org/plugins/sonar_integrity_qgis/) draws the surface and the marks on your map. It needs QGIS 3.44 and is listed as experimental: in *Plugins, Manage and Install Plugins*, open *Settings*, turn on *Show also Experimental Plugins*, then search for Sonar Integrity. [Plugin guide](https://github.com/bayrammgok/sonar-integrity/blob/main/docs/qgis.md)
 
 **Start Studio,** the desktop workspace for files up to 1 GiB, terrain models and imaging sonar. With [uv](https://docs.astral.sh/uv/) you can skip the installation:
 

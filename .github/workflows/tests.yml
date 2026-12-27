@@ -1,4 +1,5 @@
 name: tests
+# macOS runs in macos.yml, because hosted Mac runners are often unavailable.
 on: [push, pull_request]
 permissions:
   contents: read
@@ -9,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
         python: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v6
